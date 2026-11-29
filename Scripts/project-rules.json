@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "updated": "2026-11-29",
+  "note": "项目级规则的唯一权威：阈值、组件归属、允许清单都在这里。语言级规则（U-01/03/04/05/06/08/27/28）不在此文件，由 .swiftlint.yml + Scripts/check-lint.sh 执行。规格页（doc/design/components/*/spec.md）只写来历与实测，U-20 负责发现两边不一致。",
+  "paths": {
+    "source": "Sources",
+    "tests": "Tests",
+    "docs": [
+      "doc/design"
+    ],
+    "ignore": [
+      "Sources/__lint_probe.swift"
+    ]
+  },
+  "components": {
+    "CMP-DOMAIN": {
+      "budget": 800,
+      "spec": "CMP-DOMAIN",
+      "files": [
+        "Sources/MailDomain/*.swift"
+      ]
+    },
+    "CMP-MEETING-DOMAIN": {
+      "budget": 800,
+      "spec": "CMP-MEETING-DOMAIN",
+      "files": [
+        "Sources/MeetingDomain/*.swift"
+      ]
+    },
+    "CMP-SYNC-CONTRACT": {
+      "budget": 400,
+      "spec": "CMP-SYNC-CONTRACT",
+      "files": [
+        "Sources/SyncContract/*.swift"
+      ]
+    },
+    "CMP-EAS": {
+      "budget": 1500,
+      "spec": "CMP-EAS",
+      "files": [
+        "Sources/EASClient/EASClient.swift",
+        "Sources/EASClient/URLSessionTransport.swift"
+      ]
+    },
+    "CMP-WBXML": {
+      "budget": 400,
+      "spec": "CMP-WBXML",
+      "files": [
+        "Sources/EASClient/WBXML.swift"
+      ]
+    },
+    "CMP-HTML": {
+      "budget": 420,
+      "spec": "CMP-HTML",
+      "files": [
+        "Sources/HTMLSupport/*.swift"
+      ]
+    },
+    "CMP-EASADAPTER": {
+      "budget": 300,
+      "spec": "CMP-EASADAPTER",
+      "files": [
+        "Sources/EASAdapter/*.swift"
+      ]
+    },
+    "CMP-STORE": {
+      "budget": 1000,
+      "spec": "CMP-STORE",
+      "files": [
+        "Sources/MailStore/MailStore.swift",
+        "Sources/MailStore/MailStore+Lookup.swift",
+        "Sources/MailStore/Migrations.swift",
+        "Sources/MailStore/SyncStoreConformance.swift",
+        "Sources/MailStore/Values.swift",
+        "Sources/MailStore/DraftSyncStoreConformance.swift"
+      ]
+    },
+    "CMP-MEETING-STORE": {
+      "budget": 400,
+      "spec": "CMP-MEETING-STORE",
+      "files": [
+        "Sources/MailStore/MeetingStore+Read.swift",
+        "Sources/MailStore/MeetingStore+Write.swift"
+      ]
+    },
+    "CMP-OUTBOX-STORE": {
+      "budget": 400,
+      "spec": "CMP-OUTBOX-STORE",
+      "files": [
+        "Sources/MailStore/OutboxStore.swift",
+        "Sources/MailStore/OutboxStore+Drafts.swift",
+        "Sources/MailStore/OutboxStore+DraftSync.swift"
+      ]
+    },
+    "CMP-SYNC": {
+      "budget": 400,
+      "spec": "CMP-SYNC",
+      "files": [
+        "Sources/SyncEngine/*.swift"
+      ]
+    },
+    "CMP-OUT": {
+      "budget": 500,
+      "spec": "CMP-OUT",
+      "files": [
+        "Sources/Outbox/*.swift"
+      ]
+    },
+    "CMP-SCN-ACCOUNT": {
+      "budget": 800,
+      "spec": "CMP-SCN-ACCOUNT",
+      "files": [
+        "Sources/Scenes/AccountSetupScene.swift"
+      ]
+    },
+    "CMP-SCN-CALENDAR": {
+      "budget": 260,
+      "spec": "CMP-SCN-CALENDAR",
+      "files": [
+        "Sources/Scenes/CalendarScene.swift"
+      ]
+    },
+    "CMP-SCN-COMPOSE": {
+      "budget": 500,
+      "spec": "CMP-SCN-COMPOSE",
+      "files": [
+        "Sources/Scenes/ComposeScene.swift"
+      ]
+    },
+    "CMP-SCN-READ": {
+      "budget": null,
+      "spec": "CMP-SCN-READ",
+      "files": [
+        "Sources/Scenes/ReadScene.swift",
+        "Sources/Scenes/ReadScene+InlineImages.swift"
+      ],
+      "specDrift": false,
+      "specDriftReason": "规格页的「当前 923 行」描述的是共享 target Scenes 的总量，不是该组件的两个文件；对比会误报"
+    },
+    "CMP-SCN-SYNC": {
+      "budget": 500,
+      "spec": "CMP-SCN-SYNC",
+      "files": [
+        "Sources/Scenes/SyncScene.swift"
+      ]
+    },
+    "CMP-PRES": {
+      "budget": null,
+      "spec": "CMP-PRES",
+      "files": [
+        "Sources/Presentation/*.swift"
+      ]
+    },
+    "CMP-APP": {
+      "budget": null,
+      "spec": "CMP-APP",
+      "files": [
+        "Sources/uumail/*.swift"
+      ]
+    },
+    "CMP-ROOT": {
+      "budget": null,
+      "spec": "CMP-ROOT",
+      "files": [
+        "Sources/Composition/*.swift",
+        "Sources/Composition/Platform/*.swift"
+      ]
+    },
+    "CMP-CLI": {
+      "budget": null,
+      "spec": "CMP-CLI",
+      "files": [
+        "Sources/uumailctl/*.swift"
+      ]
+    }
+  },
+  "targets": {
+    "Scenes": {
+      "budget": 1200,
+      "spec": "CMP-SCN-READ",
+      "reason": "Scenes 是共享 target，预算由 CMP-SCN-READ 规格统一持有（2026-11-24 D1 确认）"
+    }
+  },
+  "fileBudgets": [
+    {
+      "pattern": "Sources/uumail/*.swift",
+      "max": 300,
+      "spec": "CMP-APP"
+    },
+    {
+      "pattern": "Sources/Presentation/*.swift",
+      "max": 400,
+      "spec": "CMP-PRES"
+    },
+    {
+      "pattern": "Sources/Composition/AppComposition.swift",
+      "max": 200,
+      "spec": "CMP-ROOT"
+    },
+    {
+      "pattern": "Sources/Composition/Platform/*.swift",
+      "max": 120,
+      "spec": "CMP-ROOT"
+    },
+    {
+      "pattern": "Sources/MailStore/MeetingStore+*.swift",
+      "max": 150,
+      "spec": "CMP-MEETING-STORE"
+    }
+  ],
+  "thresholds": {
+    "duplicateBlockLines": 10,
+    "tableMaxColumns": 20,
+    "tableMaxNullableRatio": 0.5,
+    "cliMaxDispatchCases": 12,
+    "testFileMaxLines": 800,
+    "todoMaxAgeDays": 90,
+    "specDriftAbsoluteLines": 20,
+    "specDriftPercent": 0.05
+  },
+  "allow": {
+    "envRead": [
+      "Sources/Composition/",
+      "Sources/uumailctl/"
+    ],
+    "stdout": [
+      "Sources/uumailctl/"
+    ],
+    "escapes": [],
+    "secrets": [
+      "Tests/"
+    ]
+  },
+  "contracts": {
+    "architecture": [
+      "bash",
+      "Scripts/check-architecture.sh"
+    ],
+    "build": [
+      "./Scripts/swiftw",
+      "build"
+    ]
+  },
+  "commitSignal": {
+    "lookback": 15,
+    "requireMarker": "T-"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "note": "存量基线：只降不升；新增问题不得进入。写入命令 python3 Scripts/check-project.py --write-baseline",
+  "rules": {
+    "U-02": {
+      "U-02|CMP-DOMAIN": 835,
+      "U-02|CMP-OUTBOX-STORE": 535,
+      "U-02|CMP-STORE": 1083,
+      "U-02|CMP-SYNC": 595,
+      "U-02|Sources/Composition/Platform/DotEnvCredentialStore.swift": 133
+    },
+    "U-07": {
+      "U-07|Sources/EASClient/EASClient.swift|Sources/SyncContract/SyncContract.swift": 1,
+      "U-07|Sources/MailStore/MailStore+Lookup.swift|Sources/MailStore/MailStore.swift": 1,
+      "U-07|Sources/Presentation/MailboxViewModel+Body.swift|Sources/Presentation/ReaderViewModel.swift": 1
+    },
+    "U-09": {
+      "U-09|Sources/EASClient/EASClient.swift|\\bwithUnsafe\\w*\\b": 1,
+      "U-09|Sources/EASClient/URLSessionTransport.swift|@unchecked\\s+Sendable": 1,
+      "U-09|Sources/MailStore/MailStore.swift|@unchecked\\s+Sendable": 1,
+      "U-09|Sources/MailStore/OutboxStore.swift|@unchecked\\s+Sendable": 1,
+      "U-09|Sources/uumail/AttachmentExport.swift|\\bTask\\.detached\\b": 1,
+      "U-09|Sources/uumail/CalendarExport.swift|nonisolated\\(unsafe\\)": 1
+    },
+    "U-11": {
+      "U-11|meetings": 21
+    },
+    "U-12": {
+      "U-12|messages": 6
+    },
+    "U-13": {
+      "U-13|Sources/uumailctl/UumailCtl.swift": 14
+    },
+    "U-20": {
+      "U-20|CMP-DOMAIN": 835,
+      "U-20|CMP-EAS": 1278,
+      "U-20|CMP-EASADAPTER": 292,
+      "U-20|CMP-OUT": 375,
+      "U-20|CMP-STORE": 1083,
+      "U-20|CMP-SYNC": 595
+    },
+    "U-21": {
+      "U-21|Tests/CompositionTests/AppCompositionTests.swift": 2,
+      "U-21|Tests/EASClientTests/EASClientTests.swift": 1,
+      "U-21|Tests/MailStoreTests/MeetingStoreTests.swift": 1,
+      "U-21|Tests/MailStoreTests/Smoke.swift": 1,
+      "U-21|Tests/OutboxTests/OutboxTests.swift": 1,
+      "U-21|Tests/PresentationTests/AccountSetupViewModelTests.swift": 1,
+      "U-21|Tests/PresentationTests/CalendarViewModelTests.swift": 1,
+      "U-21|Tests/PresentationTests/MailboxViewModelInlineImageTests.swift": 1,
+      "U-21|Tests/PresentationTests/MailboxViewModelTests.swift": 1,
+      "U-21|Tests/PresentationTests/ReaderViewModelTests.swift": 1,
+      "U-21|Tests/ScenesTests/ReadSceneInlineImageTests.swift": 1
+    },
+    "U-24": {
+      "U-24|Tests/EASClientTests/EASClientTests.swift": 913,
+      "U-24|Tests/MailStoreTests/MailStoreTests.swift": 820,
+      "U-24|Tests/PresentationTests/MailboxViewModelTests.swift": 1641
+    }
+  },
+  "schemaVersion": 1,
+  "updated": "2026-11-29T15:22:31Z"
+}
