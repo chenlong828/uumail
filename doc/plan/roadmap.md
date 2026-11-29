@@ -74,6 +74,7 @@ updated: 2026-11-25
 | W-REFACTOR-03 预算拆分（R45/R70/R71/R72） | —（结构） | W-M3-17；D1 拍板「不上调预算，先拆分」 | CMP-HTML（新 target `HTMLSupport`）、CMP-MEETING-STORE、CMP-WBXML、CMP-PRES、CMP-APP | 已完成（2026-11-24）：`Scenes` 1306→923（新组件 `CMP-HTML` 391）；`CMP-STORE` 1225→952（新组件 `CMP-MEETING-STORE` 287）；`CMP-EAS` 1513→1150（新组件 `CMP-WBXML` 363）；`MailboxViewModel` 424→366、`CalendarViewModel` 424→172（+`CalendarProjection` 254）；`CMP-APP` 各文件 ≤300；`MailDomain` 1503/800 目标未处理，登记 R77；460 tests / 77 suites、架构 4/4、`make-app.sh` 成功 |
 | W-REFACTOR-04 会议契约与同步契约解耦（R77） | —（结构） | W-REFACTOR-03；R77；用户拍板「彻底重构（`Message` 不再携会议）」 | CMP-MEETING-DOMAIN（新 target `MeetingDomain`）、CMP-SYNC-CONTRACT（新 target `SyncContract`）、CMP-DOMAIN、CMP-STORE、CMP-EASADAPTER、CMP-SCN-READ、CMP-PRES | 已完成（2026-11-24）：`MailDomain` 1503→**756/800**；`MeetingDomain` 682/800；`SyncContract` 87/400；`Message` 去 `meeting`、会议随 `MessageDelta.meetings` 同事务写入；读侧 `ReadScene.meeting(for:)`；460 tests / 77 suites、架构 4/4、`make-app.sh` 成功 |
 | W-REFACTOR-02 账号与文件夹存储拆分 | —（结构） | 计划；`sync_state` 事务边界需先设计 | CMP-STORE（拆分后新组件另定） | 未立项：把 accounts/folders/sync_state 从 `MailStore` 拆出前，先设计「批次与 key 同事务」「`applyFolderSnapshot` 文件夹+key 同事务」「`discardAccount` 空账号检查」三条不变量的边界；不在 W-M3-16 夹带 |
+| W-M3-25 候选行姓名 cell 宽度 | M3 | W-M3-10；REQ-0023 补验；SCN-0017 | CMP-APP | 已完成（2026-11-30，T-1130-01）：三字姓名仍截断的根因是列宽用 `intrinsicContentSize` 而非 AppKit `cellSize`；加 `nameCellGuard=6` 后 100%/120%×200–505 均完整，15 字名 120%×505 完整；全量 486 tests / 83 suites、架构 4/4；证据 `task-spaces/20261130-0015-name-cell-clip/` |
 | W-SCN-REFACTOR 场景收口与分层重构 | M1/M2/M3 结构前置 | W-DOC-01、M4 结论 | 全仓 | 已完成（`history/works/2026-11-10-scene-refactor/`）：4 场景、9 库 + 2 可执行、159 测试、4 架构门 |
 
 ### W-SCN-REFACTOR 场景收口与分层重构（2026-11-14 完成）
@@ -719,6 +720,14 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 | `T-1127-13` | `release` | — | `T-1127-12` | 已完成（2026-11-27） | `make-app.sh`、`dist/build-info.txt` |
 
 发布前人工项：真实 Exchange 账号上验证草稿 `Sync Add/Change/Delete`（会在服务器 Drafts 文件夹留下测试草稿，需用户授权后执行）、多设备/Owa 冲突合并、离线补删。
+
+## W-M3-25 任务表（候选行姓名 cell 宽度）
+
+来源：`REQ-0023`（补验）、`SCN-0017`（`T-SCN-0017-05`）、`CMP-APP` §2026-11-30 增量；定级 P3（单组件布局，无 public 契约/schema/依赖变化），不写 review.md。
+
+| 任务 | 类型 | 组件 | 出口 |
+|---|---|---|---|
+| `T-1130-01` | `change` | `CMP-APP` | `RecipientSuggestionLayout` 姓名列宽 = `ceil(intrinsic)+6`；生产探针 100%/120% 三字名 `frame >= cellSize`，15 字名 120%×505 完整；`./Scripts/swiftw test` 486/83、架构 4/4；证据 `task-spaces/20261130-0015-name-cell-clip/evidence/` |
 
 ## 批次纪律
 

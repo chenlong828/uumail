@@ -172,10 +172,17 @@ enum RecipientSuggestionLayout {
     static let gap: CGFloat = 6
     static let preferredAddressFloor: CGFloat = 130
     static let representativeNameCharacters: CGFloat = 15
+    /// AppKit's label cell reserves roughly 4pt inside the frame for its border/margin.
+    /// `intrinsicContentSize.width` reports the glyph run, not that usable area, so a
+    /// frame equal to the intrinsic width still truncates (measured: 39.0 vs 42.7 at
+    /// 100%, 46.5 vs 50.4 at 120%). Keep a small guard above the cell margin so a
+    /// three-character name is not cut to 「周…」.
+    static let nameCellGuard: CGFloat = 6
 
-    /// Name gets its intrinsic width; the address gets at least the width needed to
-    /// render `@` with one character on each side. The 130pt preferred floor is a
-    /// parameter (keeps short addresses whole at 100%), not an address-width contract.
+    /// Name gets its intrinsic width plus the cell guard; the address gets at least the
+    /// width needed to render `@` with one character on each side. The 130pt preferred
+    /// floor is a parameter (keeps short addresses whole at 100%), not an address-width
+    /// contract.
     static func widths(
         rowWidth: CGFloat,
         nameIntrinsic: CGFloat,
@@ -192,7 +199,8 @@ enum RecipientSuggestionLayout {
             addressMinimum,
             min(preferredAddressFloor, available - gap - targetNameWidth)
         )
-        let name = min(max(0, nameIntrinsic), max(0, available - gap - addressFloor))
+        let nameRequired = ceil(nameIntrinsic) + nameCellGuard
+        let name = min(nameRequired, max(0, available - gap - addressFloor))
         return (name, max(0, available - gap - name))
     }
 

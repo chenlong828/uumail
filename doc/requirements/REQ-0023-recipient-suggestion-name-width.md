@@ -3,7 +3,7 @@ layer: requirements
 module: mail
 scope: project:uumail
 status: delivered
-updated: 2026-11-19
+updated: 2026-11-30
 ---
 
 # REQ-0023 收件人候选行显示名的可读宽度
@@ -42,4 +42,5 @@ updated: 2026-11-19
   - D6 证据层级（默认确认，未经人工）：沿用 `SCN-0017` T-03 的 **L2**（生产视图离屏渲染后读文本与 frame），不升 L3 截图/L4 AX。依据 `af-flow-rule` §1「能低不高」；若 L2 seam 失效，由场景卡改声明 L3 并写理由，不静默降级。
   - D7「组织的邮件名称」（假设，未经人工）：按「组织/部门的**显示名**较长」理解，不表示放开通讯组/邮件组地址进候选（后者是 `REQ-0022` 非目标）。回退：若发起人要邮件组地址也成为候选，另立需求，不在本卡扩范围。
 - **状态**：`delivered`（2026-11-19，收尾按 `task-spaces/20261119-164437/review4.md` §7 清单翻转：`SCN-0017` 已 `verified`，`T-SCN-0017-03` 生产源 L2 147/0 + 补充 16/16、全量 327/54、依赖回归 72/7、架构 4/4；证据见 `test.md` §10、`review4.md` §2–§3 与 `evidence/verify/`、`evidence/verify-accept/`）。原 `accepted`（2026-11-19，需求分析；实现 `13c23fd`、措辞 `e6a183f`）。
+- **2026-11-30 补验/修复**（T-1130-01，SCN-0017）：用户实测三字姓名仍显示「周…」。复核发现上一轮列宽用 `intrinsicContentSize.width`，而 AppKit label cell 实际需要 `cellSize.width`（100% 时 42.7 vs 39，120% 时 50.44 vs 46.5）；旧断言只比较 frame 与 intrinsic，所以假绿。本次在姓名列加 6pt cell guard（`ceil(intrinsic)+6`），不改数据/交互；新断言改为 `frame >= cellSize`。修复证据 `task-spaces/20261130-0015-name-cell-clip/`。
 - **验收归属**：`SCN-0017` 的 3 正 1 反（含本次新增显示宽度断言）全部 `verified`，且 `SCN-0015`/`SCN-0016`/`SCN-0006`/`SCN-0007` 回归不退化；需求不另立测试。

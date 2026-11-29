@@ -648,3 +648,10 @@ component: CMP-APP
 - `DraftListView` 增加 `onDelete`：行右键「删除草稿」与选中后 Delete 键；删除已绑定草稿由 view model 落 tombstone，下一轮同步删服务器副本。
 - `MailboxView+Drafts`：列表 `onAppear` 与 `onDraftSaved`/关闭/离开改走 `refreshDrafts()`（本地立即显示 + 后台合并 + 重读）；`deleteDraft` 同时清掉正在编辑的同一封。
 - 未做网络状态/同步中指示；同步失败不影响本地草稿编辑（按设计）。
+
+## 设计增量：候选行姓名 cell 宽度保护（REQ-0023 补验 / SCN-0017，2026-11-30，P3，已实现）
+
+- 现象/根因：上一轮 `RecipientSuggestionLayout.widths` 用 `nameLabel.intrinsicContentSize.width` 当姓名列宽，但 AppKit label cell 的 `cellSize.width` 比 intrinsic 宽约 3.7–4pt（100%：42.7 vs 39；120%：50.44 vs 46.5）。列宽等于 intrinsic 时文本区被 cell 内边距占用，三字姓名仍被尾截断（「周…」）。旧 L2 只断言 `frame >= intrinsic`，因此漏检。
+- 修复：`RecipientSuggestionLayout` 新增 `nameCellGuard = 6`，姓名列宽 = `ceil(nameIntrinsic) + nameCellGuard`，再按 `available - gap - addressFloor` 夹取；`SuggestionRowView` 的 frame 分配不变。6pt 覆盖实测 cell 边距并留余量。候选数据、匹配、插入、面板宽高、行高、字号机制均不改。
+- 验证：生产 `RecipientTextField.swift` + `RecipientTextField+AppKit.swift` 离屏探针（`task-spaces/20261130-0015-name-cell-clip/evidence/NameCellProbe.swift`）：三字名 100%×252 `45 >= 42.7`、120%×252 `53 >= 50.44`、200/409/505 同档通过；15 字名 120%×505 `239 >= 236.18`；40 字名在窄面板按设计截断；邮箱保留 `@` 两侧。全量 486 tests / 83 suites、架构 4/4。
+- 定级：**P3**（单组件内部布局，无 public 契约/schema/依赖/热路径语义变化）。
