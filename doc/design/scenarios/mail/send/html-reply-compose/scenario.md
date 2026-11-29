@@ -70,13 +70,14 @@ scenario: SCN-0016
 | `T-SCN-0016-02` | 正 | 发送：`ComposeViewModel.send()` 把 HTML 存进 outbox `body_html`，`body` 由 HTML 生成（`hello <b>world</b>` → `hello world`）；MIME 是 `multipart/alternative`，两段 `Content-Type` 与 base64 载荷齐全、boundary 闭合；旧 v10 前 outbox 行 `bodyHTML == nil` 仍可读。 | `PresentationTests/ComposeViewModelTests.sendCarriesHTML`；`OutboxTests/OutboxMimeTests.mimeMultipart`；`OutboxTests/OutboxDeliveryTests.deliversHTML`；`ScenesTests/ComposeSceneTests.replyAllUsesBackfilledCc`（旧行 nil） |
 | `T-SCN-0016-03` | 正 | 编辑/取消/布局：编辑文档有 CSP/编辑器样式/`contenteditable`，`capture` 去除三者并保留正文与发件人样式；未改动的种子基线 `hasEdits == false`，改 HTML/地址后为 true，改回后 false；L2 UI 冒烟：真实 App sheet `1441×820`，主窗口 `1920×987`，detail 列 `1440`，引文抬头/全宽正文/「取消」可见；WebKit 探针：`contentEditable=true`、`execCommand('bold')` 返回 true、`outerHTML` 回读成功、CSP 下内联脚本不执行。 | `PresentationTests/ComposeDocumentTests.roundTrip`、`.emptyDraft`；`PresentationTests/ComposeViewModelTests.cancelBaseline`、`.replyNormalisedSeedIsNotDirty`；L2 UI 冒烟（2026-11-17，`history/works/2026-11-17-html-reply/evidence/ui-smoke.md`）；WebKit 探针（`evidence/webkit-smoke.txt`） |
 | `T-SCN-0016-04` | 反 | 清洗与兜底：原 HTML 内联 `<script>`、`<iframe>`、`onclick`、`javascript:` → 种子 HTML 全部移除且保留 `safe`/`link` 文本；空/纯空白 HTML → MIME 退回单段 `text/plain`；新邮件不设 `body`/`bodyHTML` 时仍走原纯文本发送路径；远程图片默认 CSP 仅 `data:`，放行档为 `data: https: http:`。 | `ScenesTests/ComposeSceneTests.replySeedSanitisesOriginal`；`OutboxTests/OutboxMimeTests.blankHTMLFallsBack`；`PresentationTests/ComposeDocumentTests.remotePermission`；既有 `ComposeViewModelTests.sendEnqueues`/`sendFailureKeepsText` |
+| `T-SCN-0016-06` | 正 | **2026-11-30 大正文回归**：2 MB 级 HTML 周报点「转发」不得长时间卡主线程。`HTMLText.plainText` 对 1.5 MB+、70k 标签/数字实体的合成 HTML <3s（实测 0.80s）；真实 2,013,830 字节正文 `plainText` 0.54s（修复前 >15s）、`quotedEmail` 0.63s；标签/实体语义与既有断言不变。 | `HTMLSupportTests/HTMLTextTests.largeBodyIsLinear`、`.plainTextBasics`；证据 `task-spaces/20261130-0030-forward-hang/evidence/before.txt`/`after.txt` |
 | `T-SCN-0016-05` | 正 | 顶栏形态与关闭：撰写 sheet 顶栏左侧红色关闭、标题居中、右上唯一大蓝「发送」（`borderedProminent`、`controlSize(.large)`、默认按钮）；底部无操作条、右上无第二个 `xmark`；无改动关闭直接关，有改动弹「存储草稿？」三分支（存草稿成功才关/放弃直接关/继续编辑默认 Esc）；状态行在顶栏下单独一行、编辑态零高度。 | L1 `ComposeViewModelTests`（`canSend`/`hasEdits`/`send`/`saveDraft` 语义不变）+ L2 探针 `task-spaces/20261125-220659-compose-toolbar/probe/`（900×760、480×760、225%×480；`compose-900.png`/`compose-480.png`/`compose-225-480.png`，人工读取） |
 
 支撑测试：`ComposeSceneTests` 10 例（含原有地址规则）；`ComposeViewModelTests` 11 例；`OutboxMimeTests` 3 例；`OutboxDeliveryTests` 新增 `deliversHTML`；`MigrationTests`/pre-v9 fixture 覆盖 v10 后旧行 nil；`WebKitEditorSmokeTests` 曾在单跑中通过（见 `evidence/webkit-smoke.txt`），因测试进程退出时 WebKit 清理偶发 SIGSEGV，未留在 CI 套件内，只作为 L2 证据。
 
 ## 状态
 
-`verified`（2026-11-17；2026-11-25 `REQ-0041` 增量重验：顶栏发送/关闭存草稿，`T-SCN-0016-05` 通过，真实点击与像素验收仍为发布前人工项）。
+`verified`（2026-11-17；2026-11-30 大正文回归：`HTMLText.plainText` 线性化后 2 MB 正文转发种子约 1.2s，不再长时间无响应，`T-SCN-0016-06` 通过；2026-11-25 `REQ-0041` 增量重验：顶栏发送/关闭存草稿，`T-SCN-0016-05` 通过，真实点击与像素验收仍为发布前人工项）。
 
 验证证据（`./Scripts/swiftw test`，2026-11-17）：
 

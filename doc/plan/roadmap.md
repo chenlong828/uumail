@@ -75,6 +75,7 @@ updated: 2026-11-25
 | W-REFACTOR-04 会议契约与同步契约解耦（R77） | —（结构） | W-REFACTOR-03；R77；用户拍板「彻底重构（`Message` 不再携会议）」 | CMP-MEETING-DOMAIN（新 target `MeetingDomain`）、CMP-SYNC-CONTRACT（新 target `SyncContract`）、CMP-DOMAIN、CMP-STORE、CMP-EASADAPTER、CMP-SCN-READ、CMP-PRES | 已完成（2026-11-24）：`MailDomain` 1503→**756/800**；`MeetingDomain` 682/800；`SyncContract` 87/400；`Message` 去 `meeting`、会议随 `MessageDelta.meetings` 同事务写入；读侧 `ReadScene.meeting(for:)`；460 tests / 77 suites、架构 4/4、`make-app.sh` 成功 |
 | W-REFACTOR-02 账号与文件夹存储拆分 | —（结构） | 计划；`sync_state` 事务边界需先设计 | CMP-STORE（拆分后新组件另定） | 未立项：把 accounts/folders/sync_state 从 `MailStore` 拆出前，先设计「批次与 key 同事务」「`applyFolderSnapshot` 文件夹+key 同事务」「`discardAccount` 空账号检查」三条不变量的边界；不在 W-M3-16 夹带 |
 | W-M3-25 候选行姓名 cell 宽度 | M3 | W-M3-10；REQ-0023 补验；SCN-0017 | CMP-APP | 已完成（2026-11-30，T-1130-01）：三字姓名仍截断的根因是列宽用 `intrinsicContentSize` 而非 AppKit `cellSize`；加 `nameCellGuard=6` 后 100%/120%×200–505 均完整，15 字名 120%×505 完整；全量 486 tests / 83 suites、架构 4/4；证据 `task-spaces/20261130-0015-name-cell-clip/` |
+| W-M3-26 大正文转发卡死 | M3 | W-M3-25；SCN-0016 增量；REQ-0021 | CMP-HTML | 已完成（2026-11-30，T-1130-02）：`HTMLText.plainText` 实体/标签处理线性化；2 MB 正文 `plainText` 由 >15s 降至 0.54s，转发种子约 1.2s；新增 `HTMLSupportTests/HTMLTextTests.largeBodyIsLinear`；488 tests / 84 suites、架构 4/4；证据 `task-spaces/20261130-0030-forward-hang/` |
 | W-SCN-REFACTOR 场景收口与分层重构 | M1/M2/M3 结构前置 | W-DOC-01、M4 结论 | 全仓 | 已完成（`history/works/2026-11-10-scene-refactor/`）：4 场景、9 库 + 2 可执行、159 测试、4 架构门 |
 
 ### W-SCN-REFACTOR 场景收口与分层重构（2026-11-14 完成）
@@ -728,6 +729,14 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 | 任务 | 类型 | 组件 | 出口 |
 |---|---|---|---|
 | `T-1130-01` | `change` | `CMP-APP` | `RecipientSuggestionLayout` 姓名列宽 = `ceil(intrinsic)+6`；生产探针 100%/120% 三字名 `frame >= cellSize`，15 字名 120%×505 完整；`./Scripts/swiftw test` 486/83、架构 4/4；证据 `task-spaces/20261130-0015-name-cell-clip/evidence/` |
+
+## W-M3-26 任务表（大正文转发卡死）
+
+来源：`SCN-0016` 大正文回归、`CMP-HTML` §2026-11-30 增量、`REQ-0021`；P3（单组件纯函数实现，无 public 契约/schema/依赖变化）。
+
+| 任务 | 类型 | 组件 | 出口 |
+|---|---|---|---|
+| `T-1130-02` | `change` | `CMP-HTML` | `HTMLText.plainText`/`decodeEntities` 单次扫描；真实 2 MB 正文 plainText 0.54s、quotedEmail 0.63s；`HTMLSupportTests/HTMLTextTests`（1.5 MB+ <3s、实体/标签语义）；全量 488/84、架构 4/4；证据 `task-spaces/20261130-0030-forward-hang/evidence/` |
 
 ## 批次纪律
 

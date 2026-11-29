@@ -69,17 +69,31 @@ public enum HTMLText {
         for tag in ["p", "div", "li", "tr", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6"] {
             text = text.replacingOccurrences(of: "</\(tag)>", with: "\n", options: .caseInsensitive)
         }
-        while let open = text.firstIndex(of: "<"), let close = text[open...].firstIndex(of: ">") {
-            text.removeSubrange(open...close)
+        // Single linear pass. The previous `removeSubrange` loop restarted `firstIndex`
+        // and shifted the remaining String for every tag, which is O(n²): a 2 MB
+        // forwarded newsletter took >15 s on the main thread and froze the compose sheet.
+        var stripped = String()
+        stripped.reserveCapacity(text.utf8.count)
+        var scan = text.startIndex
+        while scan < text.endIndex {
+            if text[scan] == "<", let close = text[scan...].firstIndex(of: ">") {
+                scan = text.index(after: close)
+            } else {
+                stripped.append(text[scan])
+                scan = text.index(after: scan)
+            }
         }
-        text = decodeEntities(text)
+        text = decodeEntities(stripped)
         text = text.replacingOccurrences(of: "\r\n", with: "\n")
             .replacingOccurrences(of: "\r", with: "\n")
 
         var lines: [String] = []
         var blankRun = 0
         for rawLine in text.split(separator: "\n", omittingEmptySubsequences: false) {
-            let line = rawLine.replacingOccurrences(of: "[ \\t]+$", with: "", options: .regularExpression)
+            var line = String(rawLine)
+            while let last = line.last, last == " " || last == "\t" {
+                line.removeLast()
+            }
             if line.isEmpty {
                 blankRun += 1
                 if blankRun > 2 { continue }
@@ -190,32 +204,66 @@ public enum HTMLText {
         )
     }
 
+    private static let namedEntities: [String: String] = [
+        "nbsp": " ", "amp": "&", "lt": "<", "gt": ">", "quot": "\"",
+        "apos": "'", "mdash": "—", "ndash": "–", "hellip": "…",
+        "middot": "·", "bull": "•", "copy": "©", "reg": "®", "trade": "™",
+        "laquo": "«", "raquo": "»", "times": "×", "divide": "÷",
+    ]
+
+    /// Single left-to-right pass. The previous implementation ran 18 whole-string
+    /// replacements plus one `replacingCharacters` per numeric entity, which is O(k·n):
+    /// a 2 MB forwarded newsletter spent >10 s here and froze the main thread. Bounded
+    /// look-ahead (16 characters) keeps it linear even when the body has many bare `&`.
     private static func decodeEntities(_ text: String) -> String {
-        var out = text
-        let named: [String: String] = [
-            "&nbsp;": " ", "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": "\"",
-            "&apos;": "'", "&#39;": "'", "&mdash;": "—", "&ndash;": "–", "&hellip;": "…",
-            "&middot;": "·", "&bull;": "•", "&copy;": "©", "&reg;": "®", "&trade;": "™",
-            "&laquo;": "«", "&raquo;": "»", "&times;": "×", "&divide;": "÷",
-        ]
-        for (entity, value) in named {
-            out = out.replacingOccurrences(of: entity, with: value, options: .caseInsensitive)
-        }
-        let numeric = try? NSRegularExpression(
-            pattern: "&#(x?[0-9a-fA-F]+);", options: [.caseInsensitive]
-        )
-        if let numeric {
-            let ns = out as NSString
-            let matches = numeric.matches(in: out, range: NSRange(location: 0, length: ns.length))
-            for match in matches.reversed() {
-                let token = ns.substring(with: match.range(at: 1))
-                let value = token.lowercased().hasPrefix("x")
-                    ? UInt32(token.dropFirst(), radix: 16)
-                    : UInt32(token, radix: 10)
-                guard let value, let scalar = UnicodeScalar(value) else { continue }
-                out = (out as NSString).replacingCharacters(in: match.range, with: String(scalar))
+        guard text.contains("&") else { return text }
+        var out = String()
+        out.reserveCapacity(text.utf8.count)
+        var index = text.startIndex
+        while index < text.endIndex {
+            guard text[index] == "&" else {
+                out.append(text[index])
+                index = text.index(after: index)
+                continue
             }
+            var cursor = text.index(after: index)
+            var steps = 0
+            while cursor < text.endIndex, steps < 16, text[cursor] != ";" {
+                cursor = text.index(after: cursor)
+                steps += 1
+            }
+            if cursor < text.endIndex, text[cursor] == ";", steps <= 12 {
+                let token = String(text[text.index(after: index)..<cursor])
+                if let decoded = decodedEntity(token) {
+                    out.append(decoded)
+                    index = text.index(after: cursor)
+                    continue
+                }
+            }
+            out.append("&")
+            index = text.index(after: index)
         }
         return out
+    }
+
+    private static func decodedEntity(_ token: String) -> String? {
+        guard !token.isEmpty else { return nil }
+        if token.hasPrefix("#") {
+            var body = token.dropFirst()
+            let radix: UInt32
+            if body.first == "x" || body.first == "X" {
+                body = body.dropFirst()
+                radix = 16
+            } else {
+                radix = 10
+            }
+            guard let value = UInt32(body, radix: Int(radix)),
+                  value <= 0x10FFFF,
+                  !(0xD800...0xDFFF).contains(value),
+                  let scalar = UnicodeScalar(value)
+            else { return nil }
+            return String(scalar)
+        }
+        return namedEntities[token.lowercased()]
     }
 }

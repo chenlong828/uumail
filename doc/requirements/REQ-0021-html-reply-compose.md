@@ -38,5 +38,6 @@ updated: 2026-11-17
   - 2026-11-17 发起人确认（三问三答，对话内）：D1 发信格式选 `multipart/alternative`；D2 取消选「有改动二次确认、无改动直接关闭」；D3 范围选「回复/全部回复/转发/新邮件统一使用 HTML 编辑器与格式栏」。
   - 同日实现期默认（未经人工，记录在 `history/decisions/2026-11-17-html-compose.md`）：D4 引文全宽无缩进；D5 清洗 + CSP 双防线；D6 宽度取 detail 列、下限 480/高度 460…820；D7 schema 走 v10 additive、旧 outbox 行 `body_html = NULL` 仍发纯文本；D8 远程图片跟随阅读区开关。
 - **状态**：`delivered`（2026-11-17；实现 T-1117-21…26，验证 T-1117-27，`SCN-0016` `verified`）。
+- **2026-11-30 大正文回归**（T-1130-02）：2 MB 周报点「转发」无响应；根因 `HTMLText.plainText` 的实体替换 O(k·n) 与标签剥离 O(n²)。已改为单次扫描（`plainText` 0.54s，种子约 1.2s），`SCN-0016` `T-SCN-0016-06` 与 `HTMLSupportTests/HTMLTextTests` 覆盖。
 - **确认记录**：2026-11-17 发起人对 D1–D3 的选择见上；D4–D8 为实现期默认，已在决策记录中登记。
 - **验收归属**：`SCN-0016` 的 3 正 1 反全绿；`SCN-0006`/`SCN-0007`/`SCN-0015` 回归不退化。
