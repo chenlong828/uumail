@@ -27,7 +27,7 @@ component: CMP-PRES
 - 入口：`Sources/Presentation/MailboxViewModel.swift#MailboxViewModel`、`ComposeViewModel.swift#ComposeViewModel`（2026-11-18 新增收件人联想成员）、`AccountSetupViewModel.swift#AccountSetupViewModel`、`ErrorText.swift#ErrorText`、`PresentationTypes.swift#BodyPresentation`、`ThemePreference.swift#ThemePreference/#ThemePreferenceStore`、`FontSizePreference.swift#FontSizePreference/#FontSizePreferenceStore`（2026-11-17 设计新增）、`MessageHeaderPresentation.swift#MessageHeaderPresentation`（2026-11-16 新增）
 - 依赖：`Scenes`、`MailDomain`、`Observation`、`Foundation`（`UserDefaults`；不算新组件依赖）。扇出 1。
 - 冷热：热（主线程）；主题与字号偏好的读/写都是低频冷路径（启动一次 + 选择一次），不与 VM 热路径共享状态；收件人候选是撰写页主线程内存过滤，不查库、不触网。
-- 尺寸预算：单文件 ≤400 行；当前（2026-11-25 实测）`MailboxViewModel` **391**、`MailboxViewModel+List` **89**、`CalendarViewModel` **200**、`CalendarProjection` **254**、`ReaderViewModel` 225、`ReaderRouter` 139、`ComposeViewModel` 284；`Presentation` 共 **2846** 行。2026-11-24 预算拆分后所有单文件 ≤400（此前 `MailboxViewModel` 424、`CalendarViewModel` 424）。
+- 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-PRES`，只有单文件上限）；2026-11-29 实测 2914 行（`MailboxViewModel` 394、`ComposeViewModel` 291、`CalendarProjection` 253、`ReaderViewModel` 225，其余见文末增量）；单文件上限由规则文件执行，本页不再写数字。
 - 单独运行：`./Scripts/swiftw test --filter PresentationTests`
 - 删除测试：删掉后视图直接持有场景并写展示逻辑，测试无法覆盖状态机 → 复杂度集中，是真边界。
 

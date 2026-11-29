@@ -23,7 +23,7 @@ component: CMP-STORE
 - 入口：`Sources/MailStore/MailStore.swift#MailStore`、`SyncStoreConformance.swift`（`MailStore: SyncStore`）
 - 依赖：`MailDomain`、GRDB。扇出 2。
 - 冷热：读热、写冷热混合；`DatabaseQueue` 单写。
-- 尺寸预算：硬上限 1000 行；当前 **952 行**（`MailStore.swift` 591 + `MailStore+Lookup.swift` 73 + `Migrations.swift` 210 + `SyncStoreConformance.swift` 40 + `Values.swift` 38，2026-11-24 `wc -l`）。2026-11-24 起 `meetings` 读写析出到 `CMP-MEETING-STORE`（287 行），outbox 早已独立到 `CMP-OUTBOX-STORE`；账号/文件夹拆分仍归 `W-REFACTOR-02`。
+- 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-STORE`）；2026-11-29 实测 1083 行（`MailStore` 630 + `Migrations` 226 + `DraftSyncStoreConformance` 75 + `MailStore+Lookup` 73 + `SyncStoreConformance` 41 + `Values` 38）。2026-11-24 起 `meetings` 读写析出到 `CMP-MEETING-STORE`（275 行）、outbox 独立到 `CMP-OUTBOX-STORE`（535 行）；草稿读写并入后本组件已超预算，债务登记在 `Scripts/project-baseline.json`，账号/文件夹拆分仍归 `W-REFACTOR-02`。
 - 单独运行：`./Scripts/swiftw test --filter MailStoreTests`
 - 删除测试：删掉后场景、同步、搜索各自拼 SQL 并各自维护 SyncKey → 复杂度分散，是真边界。
 

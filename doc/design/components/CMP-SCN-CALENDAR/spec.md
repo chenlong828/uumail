@@ -26,7 +26,7 @@ component: CMP-SCN-CALENDAR
 - 入口：`Sources/Scenes/CalendarScene.swift#CalendarScene`
 - 依赖：`MailStore`、`MailDomain`（`MeetingInvite`/`MeetingOccurrence`/`RecurrenceRule`）。扇出 2（与 `ReadScene` 的 3 不同，不新增端口）。
 - 冷热：热（打开日历页、翻月/翻周均为本地读，主线程外一次查询）。
-- 尺寸预算：≤260 行；预计 `CalendarScene.swift` 约 150 行、`CalendarScene+Expansion.swift` 约 60 行（拆分触发：`Scenes` 再次超过 `design/architecture.md` §10 登记的上限时另评）。
+- 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-SCN-CALENDAR`）；2026-11-29 实测 98 行（`CalendarScene`）。拆分触发：`Scenes` 再次超预算时另评。
 - 单独运行：`./Scripts/swiftw test --filter CalendarSceneTests`
 - 删除测试：删掉后 `CalendarViewModel` 直接持 `MailStore` 并内联重复展开，展示层出现业务规则 → 复杂度集中，是真边界。
 

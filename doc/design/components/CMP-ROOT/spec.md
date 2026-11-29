@@ -34,7 +34,7 @@ component: CMP-ROOT
 - 入口：`Sources/Composition/AppComposition.swift#AppComposition`、`CommandLineComposition.swift#CommandLineComposition`、`OutboxPump.swift#OutboxPump`、`GatewayFactory.swift#GatewayFactory`
 - 依赖：其余 8 个库 target（`MailDomain`、`MailStore`、`SyncEngine`、`Outbox`、`EASClient`、`EASAdapter`、`Scenes`、`Presentation`）。组合根豁免扇出。
 - 冷热：启动一次；运行期只做路由，不进热路径。
-- 尺寸预算：`AppComposition` ≤200 行（当前 **194**）；`CommandLineComposition` 134；`OutboxPump` 66；平台适配器各自 ≤120 行。
+- 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-ROOT`，只有单文件上限）；2026-11-29 实测 946 行（`AppComposition` 197、`CommandLineComposition` 137、`DotEnvCredentialStore` 133、`ConfigurationSource` 114，其余见文末增量）。
 - 单独运行：`./Scripts/swiftw test --filter CompositionTests`
 - 删除测试：删掉后各入口各自装配、环境分支散落 → 真边界。
 

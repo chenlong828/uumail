@@ -23,7 +23,7 @@ component: CMP-SYNC
 - 入口：`Sources/SyncEngine/SyncEngine.swift#SyncEngine`、`Values.swift#SyncState`
 - 依赖：`MailDomain`（`MailGateway`、`SyncStore`）。扇出 1（端口计入 Domain）。
 - 冷热：冷；每账号一个 actor。
-- 尺寸预算：目标 ≤400 行；当前 **315 行**（`wc -l` 2026-11-24，含 FIFO 门、写命令、reset 内重建与 Sent 入口）。
+- 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-SYNC`）；2026-11-29 实测 595 行（`SyncEngine` 319 + `SyncEngine+Drafts` 235 + `Values` 33 + `Ports` 8，含 FIFO 门、写命令、reset 内重建、Sent 入口与草稿同步）。草稿同步并入后已超预算，债务登记在 `Scripts/project-baseline.json`。
 - 单独运行：`./Scripts/swiftw test --filter SyncEngineTests`
 - 删除测试：删掉后 `SyncScene` 直接编排网关并各自维护 SyncKey → 复杂度集中，是真边界。
 

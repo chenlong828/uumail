@@ -576,18 +576,31 @@ def symbol_defined(text, symbol):
 
 
 def rule_u20_spec_drift(ctx):
-    """规格页「当前 N 行」与实测的偏差（WARN，不阻塞 report）。"""
+    """规格页只写「实测快照」；预算数字的权威在 project-rules.json。
+
+    三条判定：缺预算行、预算数字被写回规格页（回退到双源）、实测快照过期。
+    """
     findings = []
     for name, spec in sorted(ctx.components.items()):
         spec_id = spec.get("spec")
         if not spec_id or spec.get("specDrift") is False:
             continue
-        path = os.path.join(ROOT, "doc", "design", "components", spec_id, "spec.md")
+        relpath = "doc/design/components/%s/spec.md" % spec_id
+        path = os.path.join(ROOT, relpath)
         if not os.path.exists(path):
+            findings.append(Finding("U-20", "warning", "U-20|missing|" + name, relpath, 0,
+                                    "规格页不存在，预算与实测都无从核对"))
             continue
-        head = open(path, encoding="utf-8").read()
-        line = next((ln for ln in head.split("\n") if "尺寸预算" in ln or "尺寸/预算" in ln), "")
-        match = re.search(r"当前\s*\**\s*([\d,]+)\s*\**\s*行", line)
+        line = next((ln for ln in open(path, encoding="utf-8")
+                     if "尺寸预算" in ln or "尺寸/预算" in ln), "")
+        if not line:
+            findings.append(Finding("U-20", "warning", "U-20|missing-line|" + name, relpath, 0,
+                                    "规格页缺「尺寸预算」行（doc-layout-spec 要求组件规格带预算）"))
+            continue
+        if re.search(r"(?:≤|<=|硬上限|目标)\s*\**\s*\d+\s*\**\s*行|单文件\s*≤\s*\d+", line):
+            findings.append(Finding("U-20", "warning", "U-20|duplicate|" + name, relpath, 0,
+                                    "预算数字写回了规格页；唯一权威是 Scripts/project-rules.json"))
+        match = re.search(r"实测\s*\**\s*([\d,]+)\s*\**\s*行", line)
         if not match:
             continue
         declared = int(match.group(1).replace(",", ""))
@@ -595,10 +608,11 @@ def rule_u20_spec_drift(ctx):
         tolerance = max(ctx.thresholds["specDriftAbsoluteLines"],
                         int(declared * ctx.thresholds["specDriftPercent"]))
         if abs(measured - declared) > tolerance:
-            findings.append(Finding("U-20", "warning", "U-20|" + name, "doc/design/components/%s/spec.md" % spec_id, 0,
-                                    "%s 规格写 %d 行，实测 %d 行（差 %+d）" % (name, declared, measured, measured - declared),
+            findings.append(Finding("U-20", "warning", "U-20|" + name, relpath, 0,
+                                    "%s 规格写实测 %d 行，现值 %d 行（差 %+d）；改完代码顺手更新快照"
+                                    % (name, declared, measured, measured - declared),
                                     value=measured))
-    return findings, Metric("U-20", "规格页实测漂移", "WARN", "", "%d 个组件有漂移" % len(findings))
+    return findings, Metric("U-20", "规格页实测漂移", "WARN", "", "%d 处需要核对" % len(findings))
 
 
 WEAK_PATTERNS = [

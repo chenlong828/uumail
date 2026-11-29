@@ -27,7 +27,7 @@ component: CMP-SCN-COMPOSE
 - 入口：`Sources/Scenes/ComposeScene.swift#ComposeScene`、`#ComposeScene.recipientDirectory(account:)`
 - 依赖：`MailStore`、`Outbox`、`MailDomain`。扇出 2。
 - 冷热：热（入队本地事务）；`recipientDirectory` 为一次本地只读聚合（撰写页首次聚焦），不触网、不阻塞打开 sheet。
-- 尺寸预算：≤500 行；当前 `ComposeScene.swift` 165 行（`wc -l` 2026-11-18；随 `Scenes` 共 947 行）；本次设计新增约 45–55 行，预计 ≤220 行。
+- 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-SCN-COMPOSE`）；2026-11-29 实测 266 行（`ComposeScene`）。
 - 单独运行：`./Scripts/swiftw test --filter ScenesTests`
 - 删除测试：删掉后视图直接操作 outbox 并拼 MIME → 规则散落，是真边界。
 

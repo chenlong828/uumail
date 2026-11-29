@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 1,
+  "revision": 2,
   "updated": "2026-11-29",
   "note": "项目级规则的唯一权威：阈值、组件归属、允许清单都在这里。语言级规则（U-01/03/04/05/06/08/27/28）不在此文件，由 .swiftlint.yml + Scripts/check-lint.sh 执行。规格页（doc/design/components/*/spec.md）只写来历与实测，U-20 负责发现两边不一致。",
   "paths": {
@@ -168,11 +168,12 @@
       ]
     },
     "CMP-CLI": {
-      "budget": null,
+      "budget": 400,
       "spec": "CMP-CLI",
       "files": [
         "Sources/uumailctl/*.swift"
-      ]
+      ],
+      "budgetNote": "2026-11-29 收口时按同类单组件 target（SYNC-CONTRACT/WBXML/OUTBOX-STORE 均 400）定的初始上限；当前 284 行，不是实测分布推出来的"
     }
   },
   "targets": {
@@ -245,5 +246,19 @@
   "commitSignal": {
     "lookback": 15,
     "requireMarker": "T-"
-  }
+  },
+  "history": [
+    {
+      "at": "2026-11-29",
+      "change": "预算数字从 21 份组件规格移出，本文件成为唯一权威",
+      "reason": "D7 收口：原双源无一致性检查，改一边就会分叉",
+      "observed": "16 处组件预算两边一致、5 处单文件上限重复；8 个组件快照落后 31–280 行"
+    },
+    {
+      "at": "2026-11-29",
+      "change": "CMP-CLI 新增 budget=400",
+      "reason": "该组件此前没有任何预算约束；按同类单组件 target（SYNC-CONTRACT/WBXML/OUTBOX-STORE 均 400）定的初始上限",
+      "observed": "284 行（71% 水位）"
+    }
+  ]
 }

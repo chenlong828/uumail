@@ -23,7 +23,7 @@ component: CMP-MEETING-DOMAIN
   `MeetingOccurrence`、`RecurrenceRule` 及其 `Frequency`/`Weekday`、`MeetingException`、`MeetingTimeZone`、
   `MeetingMessageType`。契约里不出现存储、网络或 EAS 类型。
 - **依赖**：`Foundation` only（叶子 target，零依赖）。
-- **尺寸预算**：≤800 行；当前 **682**（`Sources/MeetingDomain/Meeting.swift`，2026-11-24 `wc -l`）。
+- **尺寸预算**：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-MEETING-DOMAIN`）；2026-11-29 实测 682 行（`Sources/MeetingDomain/Meeting.swift`）。
 - **单独运行**：`./Scripts/swiftw test --filter MeetingDomainTests`。
 - **验证计划**：`MeetingDomainTests` 覆盖重复展开（日/周/月/年、间隔、UNTIL/COUNT、跨月跨年、DST 固定偏移）、
   `.ics` 字段与转义、取消/例外语义；`CalendarSceneTests` 与 `EASAdapterTests` 回归消费侧。

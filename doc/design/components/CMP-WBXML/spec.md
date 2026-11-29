@@ -17,7 +17,7 @@ component: CMP-WBXML
 - **数据所有权**：无（纯函数与值类型）。
 - **公开契约**：`WBXMLCodec`（`encode`/`decode`/`standard()`）、元素中间表示。
 - **依赖**：`Foundation`；不依赖 `MailDomain` 或其它组件。
-- **尺寸预算**：≤400 行；当前 **363**（`Sources/EASClient/WBXML.swift`，2026-11-24 `wc -l`）。
+- **尺寸预算**：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-WBXML`）；2026-11-29 实测 363 行（`Sources/EASClient/WBXML.swift`）。
 - **单独运行**：`./Scripts/swiftw test --filter WBXMLTests`（`EASClientTests` 内）。
 - **验证计划**：`WBXMLTests` 的 golden fixture round-trip、空元素、code page、opaque 长度、畸形输入。
 - **删除测试**：删掉后编解码回到 `EASClient.swift`（1065 行），协议语义与字节边界混在一起 → 真边界。

@@ -25,7 +25,7 @@ component: CMP-SYNC-CONTRACT
   - `SyncStore.applySyncBatch(account:folder:delta:)`：批次与 `sync_key` 同事务；会议也在这一个事务内写。
   - `MailWriteGateway`：已读/删除写命令仍返回 `MessageDelta`。
 - **依赖**：`MailDomain`（`Message`/`Folder`/`AccountID` 等）与 `MeetingDomain`（`MeetingInvite`）；不依赖任何上层。
-- **尺寸预算**：≤400 行；当前 **87**（`Sources/SyncContract/SyncContract.swift`，2026-11-24 `wc -l`）。
+- **尺寸预算**：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-SYNC-CONTRACT`）；2026-11-29 实测 175 行（`Sources/SyncContract/SyncContract.swift`）。规格页此前写 87 行，2026-11-29 收口时按实测改正。
 - **单独运行**：由实现方测试覆盖（无独立测试 target），见下。
 - **验证计划**：契约由 `SyncEngineTests`（批次与 key 同事务、写响应）、`MailStoreTests`（会议随批次落库、
   `MeetingStoreTests` 的 `upsertAndRead`/`dtstampMonotonic`/`exceptionMerges`）、`EASAdapterTests`（`delta.meetings`

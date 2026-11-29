@@ -21,7 +21,7 @@ component: CMP-MEETING-STORE
 - **公开契约**：`MailStore.meetings(account:from:to:limit:)`、`MailStore.meetingInvite(account:uid:)`；
   内部契约 `upsertMeeting` / `deleteMeetings` / `attachMeetings`（同 target 内使用）。
 - **依赖**：`MailDomain`、GRDB；`MailStore.swift` 只调用、不持有会议 SQL。
-- **尺寸预算**：≤400 行；当前 **287**（`MeetingStore+Read.swift` 140 + `MeetingStore+Write.swift` 147，2026-11-24 `wc -l`）；单文件 ≤150。
+- **尺寸预算**：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-MEETING-STORE`，含单文件上限）；2026-11-29 实测 275 行（`MeetingStore+Read` 125 + `MeetingStore+Write` 150）。
 - **单独运行**：`./Scripts/swiftw test --filter MeetingStoreTests`（`MailStoreTests` 内）。
 - **验证计划**：`MeetingStoreTests` 覆盖写入/取消/例外合并/`DtStamp` 顺序/范围查询/列表装饰；`CalendarSceneTests` 回归范围查询与展开。
 - **删除测试**：删掉后会议 SQL 会回到 `MailStore.swift`，`CMP-STORE` 再次超 1000 行且会议写入不再有单一 owner → 真边界。

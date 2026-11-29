@@ -27,7 +27,7 @@ component: CMP-OUT
 - 入口：`Sources/Outbox/Outbox.swift#Outbox`、`MimeBuilder.swift#MimeBuilder`、`OutboxState.swift#OutboundState`
 - 依赖：`MailDomain`、`MailStore`。扇出 2。
 - 冷热：入队热（本地事务）、投递冷（独立 actor + 组合根泵）。
-- 尺寸预算：≤500 行；当前 344 行（Outbox + Mime + State）。
+- 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-OUT`）；2026-11-29 实测 375 行（`Outbox` 215 + `OutboxState` 88 + `MimeBuilder` 72）。
 - 单独运行：`./Scripts/swiftw test --filter OutboxTests`
 - 删除测试：删掉后场景直连 SendMail，断网丢信、重启重发、并发双发 → 复杂度集中，是真边界。
 

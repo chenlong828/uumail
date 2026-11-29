@@ -23,7 +23,7 @@ component: CMP-HTML
     `replacingSources(inHTML:with:)`；`Match` 公开 `source` 与 `attachment`。
   - `InlineImageReferences.attachmentIDs(inHTML:attachments:)`：正文已内联引用的附件集合（附件条过滤用）。
 - **依赖**：`Foundation`、`MailDomain`（只用 `Attachment` 值类型）。不依赖任何其它组件。
-- **尺寸预算**：≤420 行；当前 **391**（`HTMLText` 221 + `InlineImageHTML` 170，2026-11-24 `wc -l`）；
+- **尺寸预算**：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-HTML`）；2026-11-29 实测 391 行（`HTMLText` 221 + `InlineImageHTML` 170）；
   单文件 ≤250。
 - **单独运行**：`./Scripts/swiftw test --filter HTMLSupportTests`；构建 `./Scripts/swiftw build`。
 - **验证计划**：

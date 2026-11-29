@@ -23,7 +23,7 @@ component: CMP-DOMAIN
 - 入口：`Sources/MailDomain/Values.swift#AccountID`、`Ports.swift#MailGateway`、`Errors.swift#MailError`、`Configuration.swift#ServerConfiguration`、`Contacts.swift#ContactAddress`、`#ContactEnvelope`、`#ContactDirectory`、`#RecipientText`（2026-11-18 新增）
 - 依赖：仅 Foundation。扇出 0。
 - 冷热：两侧共用；只做值传递。
-- 尺寸预算：目标 ≤800 行；当前 **759 行**（2026-11-24 `wc -l`：`Values` 273 + `Contacts` 209 + `EnvelopeParser` 118 + `Ports` 26 + `Configuration` 52 + `Errors` 24 + `AddressList` 57 = 759）。会议值类型已迁 `CMP-MEETING-DOMAIN`（682），同步契约（`MessageDelta`/`MailGateway`/`MailWriteGateway`/`SyncStore`）已迁 `CMP-SYNC-CONTRACT`（87）；本组件不再依赖会议子域（2026-11-24 R77 关闭）。
+- 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-DOMAIN`）；2026-11-29 实测 835 行（`Values` 334 + `Contacts` 209 + `EnvelopeParser` 118 + `Configuration` 67 + `AddressList` 57 + `Ports` 26 + `Errors` 24）。会议值类型已迁 `CMP-MEETING-DOMAIN`（682），同步契约已迁 `CMP-SYNC-CONTRACT`（175）；本组件不再依赖会议子域（2026-11-24 R77 关闭）。当前已超预算，债务登记在 `Scripts/project-baseline.json`。
 - 单独运行：`./Scripts/swiftw test --filter MailDomainTests`
 - 删除测试：删掉后 `Scenes`、`MailStore`、`SyncEngine`、`Outbox` 各自定义同名类型并互相转换 → 复杂度集中，是真边界。
 

@@ -23,7 +23,7 @@ component: CMP-EASADAPTER
 - 入口：`Sources/EASAdapter/EASAdapter.swift#EASAdapter`、`#map`
 - 依赖：`MailDomain`、`EASClient`。扇出 2。
 - 冷热：冷。
-- 尺寸预算：目标 ≤300 行；当前 134 行。
+- 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-EASADAPTER`）；2026-11-29 实测 292 行。规格页此前长期停留在 134 行，2026-11-29 收口时按实测改正。
 - 单独运行：`./Scripts/swiftw test --filter EASAdapterTests`
 - 删除测试：删掉后场景与同步各写一遍错误映射与类型转换 → 错误语义不一致，是真边界。
 

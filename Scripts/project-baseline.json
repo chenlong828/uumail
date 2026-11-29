@@ -30,14 +30,6 @@
     "U-13": {
       "U-13|Sources/uumailctl/UumailCtl.swift": 14
     },
-    "U-20": {
-      "U-20|CMP-DOMAIN": 835,
-      "U-20|CMP-EAS": 1278,
-      "U-20|CMP-EASADAPTER": 292,
-      "U-20|CMP-OUT": 375,
-      "U-20|CMP-STORE": 1083,
-      "U-20|CMP-SYNC": 595
-    },
     "U-21": {
       "U-21|Tests/CompositionTests/AppCompositionTests.swift": 2,
       "U-21|Tests/EASClientTests/EASClientTests.swift": 1,
@@ -58,5 +50,5 @@
     }
   },
   "schemaVersion": 1,
-  "updated": "2026-11-29T15:22:31Z"
+  "updated": "2026-11-29T15:45:35Z"
 }

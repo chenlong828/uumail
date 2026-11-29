@@ -431,6 +431,21 @@ CommandLineComposition（127 行）
 
 真机冒烟：`uumailctl diagnose/sync/send`；App 启动一次真实 bootstrap（有 Keychain 凭据、空账号行）；离线发送 → 联网只发一封。以上本会话**未验证**。
 
+### 7.4 代码评审门禁（2026-11-29 接入）
+
+三道机器门，统一入口 `Scripts/check-all.sh`：
+
+| 门 | 命令 | 覆盖 |
+|---|---|---|
+| 架构 | `Scripts/check-architecture.sh` | import 白名单、场景互调、`AppComposition` 尺寸、组合根业务 switch |
+| 语言级 | `Scripts/check-lint.sh`（SwiftLint 0.65.1） | 文件/函数/类型/闭包体量、复杂度、嵌套、参数、强制解包与 `try!`/`as!` |
+| 项目级 | `Scripts/check-project.py` | 组件与单文件预算、跨文件重复块、逃逸构造、表宽与可空率、env/print 白名单、文档符号引用、规格页实测漂移、弱断言与测试卫生 |
+
+- **尺寸预算的唯一权威是 `Scripts/project-rules.json`**（组件归属、组件预算、单文件上限、Scenes target 预算、允许清单）。组件规格只写「实测快照」（`2026-11-29 实测 N 行`），不再写预算数字；U-20 负责发现三种回退：规格页缺预算行、预算数字写回规格页、实测快照过期。
+- 存量基线：`Scripts/swiftlint-baseline.json`（46 条）与 `Scripts/project-baseline.json`（31 个键），按实测值只降不升；新增问题不得进基线，校准必须带实测数据。
+- 退出码：`0` 通过、`1` 有违规、`2` 工具或输入不可信（不许当 PASS）。`check-all.sh` 默认只看本次改动（约 3 秒），`--full` 全仓，`--gate` 让 WARN 也阻塞，`--build` 才跑编译。
+- 当前存量债务（进基线，待还）：`CMP-STORE` 1083/1000、`CMP-DOMAIN` 835/800、`CMP-SYNC` 595/400、`CMP-OUTBOX-STORE` 535/400、`DotEnvCredentialStore` 133/120；规格页快照已于同日按实测刷新。
+
 ## 8. 决策记录
 
 ### 8.1 W-SCN-REFACTOR 结构决策（D1–D10，均已落地）
