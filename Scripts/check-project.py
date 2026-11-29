@@ -10,7 +10,9 @@
   U-17 密钥/凭据字面量           U-18 TODO 年龄             U-19 文档符号引用
   U-20 规格页实测漂移            U-21 弱断言                U-22 skip 测试
   U-23 测试入口覆盖              U-24 单测试文件行数        U-25 编译（--build）
-  U-26 提交信号（INFO）
+  U-26 提交信号（INFO）          U-29 目标扇出              U-30 依赖与目标白名单
+  U-31 规格页入口引用            U-32 单独运行命令          U-33 数据所有权（SQL 落点）
+  U-34 规格字段完整性           U-35 文档契约（frontmatter 与路径一致）
 
 判定口径与来源（agent-flow-orchaster js-backend-code-review）一致：
   HARD 规则新增即 FAIL；WARN 规则 report 不阻塞、gate 阻塞；
@@ -704,6 +706,343 @@ def rule_u26_commits(ctx):
                             "最近 %d 条中 %d 条无 %s 标记" % (len(subjects), len(missing), marker))
 
 
+
+def parse_package(ctx):
+    """解析 Package.swift：target 列表、依赖、外部包。只做括号配对，不执行 Swift。"""
+    text = ctx.text("Package.swift")
+    targets = []
+    cursor = 0
+    while True:
+        match = re.search(r"\.(target|executableTarget|testTarget)\(", text[cursor:])
+        if not match:
+            break
+        start = cursor + match.end() - 1
+        depth = 0
+        end = None
+        for index in range(start, len(text)):
+            if text[index] == "(":
+                depth += 1
+            elif text[index] == ")":
+                depth -= 1
+                if depth == 0:
+                    end = index
+                    break
+        if end is None:
+            break
+        call = text[start:end + 1]
+        name_match = re.search(r'name:\s*"([^"]+)"', call)
+        deps = []
+        array = re.search(r"dependencies:\s*\[(.*?)\]", call, re.S)
+        if array:
+            inner = re.sub(r"\.product\([^)]*\)", "", array.group(1))
+            deps = re.findall(r'"([A-Za-z0-9_]+)"', inner)
+            deps += [name for name, _pkg in re.findall(r'\.product\(name:\s*"([^"]+)"\s*,\s*package:\s*"([^"]+)"', call)]
+        targets.append({"kind": match.group(1), "name": name_match.group(1) if name_match else "?",
+                        "deps": sorted(set(deps))})
+        cursor = end
+    packages = re.findall(r'\.package\(url:\s*"([^"]+)"\s*,\s*(exact|from):\s*"([^"]+)"', text)
+    return targets, packages
+
+
+def test_type_exists(ctx, name):
+    """--filter 也接受 Swift Testing 的套件类型名（例如 WBXMLTests 住在 EASClientTests 里）。"""
+    pattern = re.compile(r"\b(?:struct|final\s+class|class|actor|enum)\s+" + re.escape(name) + r"\b")
+    for relpath in ctx.test_files:
+        if pattern.search(ctx.text(relpath)):
+            return True
+    return False
+
+
+def rule_u29_fanout(ctx):
+    """扇出预算：architecture §2.5 的「预算」列，落到 target 的声明依赖数。"""
+    targets, _packages = parse_package(ctx)
+    budgets = ctx.config.get("targets", {})
+    findings = []
+    detail = []
+    for entry in targets:
+        if entry["kind"] == "testTarget":
+            continue
+        spec = budgets.get(entry["name"], {})
+        if spec.get("exempt"):
+            detail.append("%s 豁免" % entry["name"])
+            continue
+        limit = spec.get("fanout")
+        count = len(entry["deps"])
+        if limit is None:
+            detail.append("%s %d/-" % (entry["name"], count))
+            continue
+        detail.append("%s %d/%d" % (entry["name"], count, limit))
+        if count > limit:
+            findings.append(Finding("U-29", "error", "U-29|" + entry["name"], "Package.swift", 0,
+                                    "target %s 直接依赖 %d 个，超扇出预算 %d（architecture §2.5）"
+                                    % (entry["name"], count, limit), value=count))
+    return findings, Metric("U-29", "目标扇出", "HARD", "", "；".join(detail[:5]) + ("…" if len(detail) > 5 else ""))
+
+
+def rule_u30_package(ctx):
+    """依赖与目标白名单：新增 target 或外部依赖必须先登记（P2 的人工确认留痕）。"""
+    targets, packages = parse_package(ctx)
+    configured = ctx.config.get("targets", {})
+    findings = []
+    libraries = [t["name"] for t in targets if t["kind"] in ("target", "executableTarget")]
+    for name in libraries:
+        if name not in configured and ctx.touched("Package.swift"):
+            findings.append(Finding("U-30", "error", "U-30|target|" + name, "Package.swift", 0,
+                                    "新 target %s 未在 Scripts/project-rules.json 登记（新增 target 属 P2）" % name))
+    for name in configured:
+        if name not in libraries:
+            findings.append(Finding("U-30", "warning", "U-30|stale|" + name, "Package.swift", 0,
+                                    "配置登记了 target %s，但 Package.swift 里没有（配置过期）" % name))
+
+    allowed = ctx.config.get("package", {}).get("externalPackages", {})
+    for url, kind, version in packages:
+        name = url.rsplit("/", 1)[-1].replace(".git", "")
+        spec = allowed.get(name)
+        if spec is None:
+            findings.append(Finding("U-30", "error", "U-30|dep|" + name, "Package.swift", 0,
+                                    "外部依赖 %s 未登记；新增依赖属 P2，需先登记再引入" % name))
+            continue
+        if spec.get("url") != url or spec.get("version") != version or (spec.get("pin") or "exact") != kind:
+            findings.append(Finding("U-30", "error", "U-30|dep-version|" + name, "Package.swift", 0,
+                                    "%s 声明为 %s %s，与登记的 %s %s 不一致"
+                                    % (name, kind, version, spec.get("pin") or "exact", spec.get("version"))))
+    return findings, Metric("U-30", "依赖与目标白名单", "HARD", "",
+                            "%d 个库 target、%d 个外部依赖" % (len(libraries), len(packages)))
+
+
+def _split_refs(token):
+    for segment in token.split("/"):
+        segment = segment.strip()
+        if segment:
+            yield segment
+
+
+def rule_u31_spec_entries(ctx):
+    """组件规格「入口」行：引用的文件与符号必须真实存在（文档漂移的硬检测）。"""
+    findings = []
+    refs = 0
+    for name, spec in sorted(ctx.components.items()):
+        spec_id = spec.get("spec")
+        if not spec_id:
+            continue
+        path = os.path.join(ROOT, "doc", "design", "components", spec_id, "spec.md")
+        if not os.path.exists(path):
+            continue
+        line = next((ln for ln in open(path, encoding="utf-8") if re.match(r"^- \**入口", ln)), None)
+        if not line:
+            continue
+        current_file = None
+        for token in re.findall(r"`([^`]+)`", line):
+            for segment in _split_refs(token):
+                if ".swift" in segment:
+                    file_part, _, symbol = segment.partition("#")
+                    current_file = file_part.strip()
+                    if symbol:
+                        refs += 1
+                        target = resolve_component_file(ctx, name, os.path.basename(current_file)) or \
+                                 next((f for f in ctx.source_files if os.path.basename(f) == os.path.basename(current_file)), None)
+                        if target is None:
+                            findings.append(Finding("U-31", "error", "U-31|%s|%s" % (spec_id, current_file),
+                                                    "doc/design/components/%s/spec.md" % spec_id, 0,
+                                                    "入口引用的文件不存在：%s" % current_file))
+                        elif not symbol_defined(ctx.text(target), symbol):
+                            findings.append(Finding("U-31", "error", "U-31|%s|%s#%s" % (spec_id, target, symbol),
+                                                    "doc/design/components/%s/spec.md" % spec_id, 0,
+                                                    "%s 里找不到入口符号 %s" % (target, symbol)))
+                elif segment.startswith("#") and current_file:
+                    refs += 1
+                    symbol = segment[1:]
+                    target = resolve_component_file(ctx, name, os.path.basename(current_file)) or \
+                             next((f for f in ctx.source_files if os.path.basename(f) == os.path.basename(current_file)), None)
+                    if target and not symbol_defined(ctx.text(target), symbol):
+                        findings.append(Finding("U-31", "error", "U-31|%s|%s#%s" % (spec_id, target, symbol),
+                                                "doc/design/components/%s/spec.md" % spec_id, 0,
+                                                "%s 里找不到入口符号 %s" % (target, symbol)))
+    return findings, Metric("U-31", "规格页入口", "HARD", "", "%d 个符号引用" % refs)
+
+
+def rule_u32_spec_run(ctx):
+    """组件规格「单独运行」：命令里引用的测试 target 与脚本必须存在。"""
+    targets, _packages = parse_package(ctx)
+    test_targets = {t["name"] for t in targets if t["kind"] == "testTarget"}
+    findings = []
+    checked = 0
+    for name, spec in sorted(ctx.components.items()):
+        spec_id = spec.get("spec")
+        if not spec_id:
+            continue
+        path = os.path.join(ROOT, "doc", "design", "components", spec_id, "spec.md")
+        if not os.path.exists(path):
+            continue
+        line = next((ln for ln in open(path, encoding="utf-8") if re.match(r"^- \**单独运行", ln)), None)
+        if not line:
+            continue
+        for script in re.findall(r"Scripts/([A-Za-z0-9_.-]+)", line):
+            checked += 1
+            if not os.path.exists(os.path.join(ROOT, "Scripts", script)):
+                findings.append(Finding("U-32", "error", "U-32|%s|script|%s" % (spec_id, script),
+                                        "doc/design/components/%s/spec.md" % spec_id, 0,
+                                        "单独运行引用的脚本不存在：Scripts/%s" % script))
+        for test in re.findall(r"--filter\s+([A-Za-z0-9_]+)", line):
+            checked += 1
+            if test in test_targets or test_type_exists(ctx, test):
+                continue
+            findings.append(Finding("U-32", "error", "U-32|%s|test|%s" % (spec_id, test),
+                                    "doc/design/components/%s/spec.md" % spec_id, 0,
+                                    "单独运行引用的测试 target/类型不存在：%s（现有 target：%s）"
+                                    % (test, "、".join(sorted(test_targets)))))
+    return findings, Metric("U-32", "单独运行命令", "HARD", "", "%d 条命令校验" % checked)
+
+
+def strip_comments_only(text):
+    """只置空注释、保留字符串字面量：SQL 正住在 Swift 的多行字符串里。"""
+    out = list(text)
+    i, n = 0, len(text)
+    state = "code"
+    while i < n:
+        ch = text[i]
+        nxt = text[i + 1] if i + 1 < n else ""
+        if state == "code":
+            if ch == "/" and nxt == "/":
+                state = "line"
+            elif ch == "/" and nxt == "*":
+                state = "block"
+                out[i] = " "
+                i += 1
+            elif text.startswith('"""', i):
+                i += 2  # 三引号字符串保留原文
+            elif ch == '"':
+                state = "str"
+        elif state == "line":
+            if ch == "\n":
+                state = "code"
+            else:
+                out[i] = " "
+        elif state == "block":
+            if ch == "\n":
+                pass
+            else:
+                out[i] = " "
+            if ch == "*" and nxt == "/":
+                out[i + 1] = " "
+                state = "code"
+                i += 1
+        elif state == "str":
+            if ch == "\\":
+                i += 1
+            elif ch == '"' or ch == "\n":
+                state = "code"
+        i += 1
+    return "".join(out)
+
+
+SQL_TOKENS = [
+    r"execute\(sql:", r"\bcreate\(table:", r"\bDatabaseQueue\(", r"\bDatabasePool\(",
+    r"\bSELECT\s+[A-Za-z_*]", r"\bINSERT\s+INTO\b", r"\bCREATE\s+TABLE\b",
+]
+
+
+def rule_u33_sql_ownership(ctx):
+    """数据所有权：SQL 与数据库句柄只允许出现在存储组件（默认 Sources/MailStore/）。"""
+    allow = ctx.config.get("dataOwnership", {}).get("sqlAllow", [])
+    findings = []
+    sites = 0
+    for relpath in ctx.source_files:
+        if under(relpath, allow):
+            continue
+        source = strip_comments_only(ctx.text(relpath))
+        hits = sum(len(re.findall(token, source)) for token in SQL_TOKENS)
+        if hits:
+            sites += hits
+            findings.append(Finding("U-33", "error", "U-33|" + relpath, relpath, 0,
+                                    "存储组件之外出现 SQL/数据库句柄 %d 处（只允许 %s）"
+                                    % (hits, "、".join(allow)), value=hits))
+    return findings, Metric("U-33", "数据所有权（SQL 落点）", "HARD", "",
+                            "%d 处越界" % sites if sites else "0 处越界")
+
+
+def rule_u34_spec_fields(ctx):
+    """组件规格字段完整性：doc-layout-spec 的违规信号（数据所有权 / 预算 / 单独运行）。"""
+    required = ctx.config.get("specContract", {}).get("required", [])
+    findings = []
+    for name, spec in sorted(ctx.components.items()):
+        spec_id = spec.get("spec")
+        if not spec_id:
+            continue
+        path = os.path.join(ROOT, "doc", "design", "components", spec_id, "spec.md")
+        if not os.path.exists(path):
+            continue
+        text = open(path, encoding="utf-8").read()
+        missing = [item["label"] for item in required
+                   if not any(key in text for key in item["any"])]
+        if missing:
+            findings.append(Finding("U-34", "error", "U-34|%s|%s" % (spec_id, "|".join(missing)),
+                                    "doc/design/components/%s/spec.md" % spec_id, 0,
+                                    "组件规格缺字段：%s（doc-layout-spec 的违规信号）" % "、".join(missing),
+                                    value=len(missing)))
+    return findings, Metric("U-34", "规格字段完整性", "HARD", "",
+                            "%d 份规格缺字段" % len(findings))
+
+
+
+def _frontmatter(text):
+    match = re.match(r"^---\n(.*?)\n---", text, re.S)
+    if not match:
+        return None
+    body = match.group(1)
+    fields = {}
+    for line in body.split("\n"):
+        item = re.match(r"^([A-Za-z_]+):\s*(\S*)\s*$", line)
+        if item:
+            fields[item.group(1)] = item.group(2)
+    return fields
+
+
+def rule_u35_doc_contract(ctx):
+    """文档契约：frontmatter 齐全且与路径一致（doc-layout-spec 的强制项）。"""
+    findings = []
+    checked = 0
+    for rel_dir in ctx.config["paths"]["docs"]:
+        base = os.path.join(ROOT, rel_dir)
+        for dirpath, _dirnames, filenames in os.walk(base):
+            for name in sorted(filenames):
+                if not name.endswith(".md"):
+                    continue
+                path = os.path.join(dirpath, name)
+                relpath = rel(path)
+                checked += 1
+                fields = _frontmatter(open(path, encoding="utf-8").read())
+                if fields is None:
+                    findings.append(Finding("U-35", "error", "U-35|frontmatter|" + relpath, relpath, 0,
+                                            "缺 frontmatter（doc-layout-spec 要求 layer/module/status/updated）"))
+                    continue
+                for key in ("layer", "status", "updated"):
+                    if not fields.get(key):
+                        findings.append(Finding("U-35", "error", "U-35|%s|%s" % (key, relpath), relpath, 0,
+                                                "frontmatter 缺 %s" % key))
+                if fields.get("layer") and fields["layer"] != "design":
+                    findings.append(Finding("U-35", "error", "U-35|layer|" + relpath, relpath, 0,
+                                            "layer 是 %s，放在 doc/design/ 下应为 design" % fields["layer"]))
+                if "/components/" in relpath:
+                    want = os.path.basename(os.path.dirname(path))
+                    if fields.get("component") != want:
+                        findings.append(Finding("U-35", "error", "U-35|component|" + relpath, relpath, 0,
+                                                "component 字段是 %s，目录是 %s" % (fields.get("component"), want)))
+                if "/scenarios/" in relpath and name == "scenario.md":
+                    parts = relpath.split("/")
+                    want_flow = parts[-4] + "/" + parts[-3]
+                    if not fields.get("flow"):
+                        findings.append(Finding("U-35", "error", "U-35|flow|" + relpath, relpath, 0,
+                                                "场景卡缺 flow 字段"))
+                    elif fields["flow"] != want_flow:
+                        findings.append(Finding("U-35", "error", "U-35|flow|" + relpath, relpath, 0,
+                                                "flow 是 %s，路径是 %s" % (fields["flow"], want_flow)))
+                    if not fields.get("scenario"):
+                        findings.append(Finding("U-35", "error", "U-35|scenario|" + relpath, relpath, 0,
+                                                "场景卡缺 scenario 字段"))
+    return findings, Metric("U-35", "文档契约", "HARD", "", "%d 份文档校验" % checked)
+
+
 # ---------------------------------------------------------------- 主流程
 
 
@@ -726,7 +1065,8 @@ def evaluate(ctx, want_build):
         rule_u10_architecture, rule_u11_tables, rule_u12_nullable, rule_u13_dispatch,
         rule_u14_env, rule_u15_stdout, rule_u17_secrets, rule_u18_todo, rule_u19_doc_refs,
         rule_u20_spec_drift, rule_u21_weak_assertions, rule_u22_skip, rule_u23_test_coverage,
-        rule_u24_test_file_size,
+        rule_u24_test_file_size, rule_u29_fanout, rule_u30_package, rule_u31_spec_entries,
+        rule_u32_spec_run, rule_u33_sql_ownership, rule_u34_spec_fields, rule_u35_doc_contract,
     ]:
         result = rule_fn(ctx)
         rule_findings, metric = result

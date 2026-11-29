@@ -439,9 +439,12 @@ CommandLineComposition（127 行）
 |---|---|---|
 | 架构 | `Scripts/check-architecture.sh` | import 白名单、场景互调、`AppComposition` 尺寸、组合根业务 switch |
 | 语言级 | `Scripts/check-lint.sh`（SwiftLint 0.65.1） | 文件/函数/类型/闭包体量、复杂度、嵌套、参数、强制解包与 `try!`/`as!` |
-| 项目级 | `Scripts/check-project.py` | 组件与单文件预算、跨文件重复块、逃逸构造、表宽与可空率、env/print 白名单、文档符号引用、规格页实测漂移、弱断言与测试卫生 |
+| 项目级 | `Scripts/check-project.py` | 组件与单文件预算、跨文件重复块、逃逸构造、表宽与可空率、env/print 白名单、文档符号引用、规格页实测漂移、弱断言与测试卫生、**扇出预算、依赖与目标白名单、SQL 落点、规格页入口与单独运行命令、规格字段完整性、文档 frontmatter 契约** |
 
+- **只有脚本算数**：规则、阈值、组件归属、允许清单与白名单全部在 `Scripts/project-rules.json`，判定只由 `Scripts/check-all.sh` 的脚本给出。本文与组件规格只写「为什么」与「实测快照」，不再作为判定依据；文档里出现而脚本没实现的口径，视为待补的脚本缺口，而不是可以引用的规则。
 - **尺寸预算的唯一权威是 `Scripts/project-rules.json`**（组件归属、组件预算、单文件上限、Scenes target 预算、允许清单）。组件规格只写「实测快照」（`2026-11-29 实测 N 行`），不再写预算数字；U-20 负责发现三种回退：规格页缺预算行、预算数字写回规格页、实测快照过期。
+- 文档自身的强制项同样入脚本：组件规格的字段完整性（U-34）、规格页「入口」引用的文件与符号（U-31）、「单独运行」命令引用的测试 target/类型与脚本（U-32）、`doc/design/**` 的 frontmatter 与路径一致（U-35）。
+- **仍只能人工评审的（脚本刻意不查）**：契约语义与不变量、冷热路径设计与资源隔离、事务边界、删除测试、命名可读性、以及「这段改动是否属于本任务」。这些写进工序的 `review.md` 四档裁决，不给机器判定。
 - 存量基线：`Scripts/swiftlint-baseline.json`（46 条）与 `Scripts/project-baseline.json`（31 个键），按实测值只降不升；新增问题不得进基线，校准必须带实测数据。
 - 退出码：`0` 通过、`1` 有违规、`2` 工具或输入不可信（不许当 PASS）。`check-all.sh` 默认只看本次改动（约 3 秒），`--full` 全仓，`--gate` 让 WARN 也阻塞，`--build` 才跑编译。
 - 当前存量债务（进基线，待还）：`CMP-STORE` 1083/1000、`CMP-DOMAIN` 835/800、`CMP-SYNC` 595/400、`CMP-OUTBOX-STORE` 535/400、`DotEnvCredentialStore` 133/120；规格页快照已于同日按实测刷新。

@@ -20,7 +20,7 @@ component: CMP-EAS
 - 拥有的数据：`device_profiles`（设备身份，由组合根/配置构造）；PolicyKey 只存在 `EASClient` 实例内（`private var policyKey`），**不持久化**，新进程首命令前重新握手。
 - 变化轴：服务器实现（Exchange 2016/2019、第三方网关）、协议版本（16.1 → 14.1 → 14.0）。认证固定 Basic + TLS，不做 OAuth/Graph 抽象（T13）。
 - 公开契约：`EASClient` 的协议方法（见能力清单）；上层只通过 `EASAdapter` 的 `MailGateway` 使用。
-- 入口：`Sources/EASClient/EASClient.swift#EASClient`、`WBXML.swift#WBXML`、`URLSessionTransport.swift#URLSessionTransport`
+- 入口：`Sources/EASClient/EASClient.swift#EASClient`、`URLSessionTransport.swift#URLSessionTransport`（`WBXMLCodec` 住在 `CMP-WBXML`）
 - 依赖：Foundation（URLSession）、WBXML 编解码、传输层。扇出 0 本仓 target。
 - 冷热：冷；独立 URLSession、连接数受限。
 - 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-EAS`）；2026-11-29 实测 1278 行（`EASClient` 1193 + `URLSessionTransport` 85）。`WBXML.swift`（363 行）已于 2026-11-24 析出到 `CMP-WBXML`（同 target、独立测试），本组件因此回到预算内。

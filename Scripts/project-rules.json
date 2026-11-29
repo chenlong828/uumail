@@ -9,9 +9,7 @@
     "docs": [
       "doc/design"
     ],
-    "ignore": [
-      "Sources/__lint_probe.swift"
-    ]
+    "ignore": []
   },
   "components": {
     "CMP-DOMAIN": {
@@ -177,10 +175,51 @@
     }
   },
   "targets": {
+    "MailDomain": {
+      "fanout": 5
+    },
+    "MeetingDomain": {
+      "fanout": 5
+    },
+    "SyncContract": {
+      "fanout": 4
+    },
+    "EASClient": {
+      "fanout": 5
+    },
+    "HTMLSupport": {
+      "fanout": 5
+    },
+    "EASAdapter": {
+      "fanout": 5
+    },
+    "MailStore": {
+      "fanout": 4
+    },
+    "SyncEngine": {
+      "fanout": 5
+    },
+    "Outbox": {
+      "fanout": 4
+    },
     "Scenes": {
       "budget": 1200,
-      "spec": "CMP-SCN-READ",
-      "reason": "Scenes 是共享 target，预算由 CMP-SCN-READ 规格统一持有（2026-11-24 D1 确认）"
+      "fanout": 8,
+      "spec": "CMP-SCN-READ"
+    },
+    "Presentation": {
+      "fanout": 5
+    },
+    "Composition": {
+      "fanout": null,
+      "exempt": true,
+      "reason": "组合根，依赖全部库 target"
+    },
+    "uumail": {
+      "fanout": 5
+    },
+    "uumailctl": {
+      "fanout": 5
     }
   },
   "fileBudgets": [
@@ -260,5 +299,43 @@
       "reason": "该组件此前没有任何预算约束；按同类单组件 target（SYNC-CONTRACT/WBXML/OUTBOX-STORE 均 400）定的初始上限",
       "observed": "284 行（71% 水位）"
     }
-  ]
+  ],
+  "package": {
+    "externalPackages": {
+      "GRDB.swift": {
+        "url": "https://github.com/groue/GRDB.swift.git",
+        "version": "7.12.0",
+        "pin": "exact"
+      }
+    }
+  },
+  "dataOwnership": {
+    "sqlAllow": [
+      "Sources/MailStore/"
+    ]
+  },
+  "specContract": {
+    "required": [
+      {
+        "label": "数据所有权",
+        "any": [
+          "数据所有权",
+          "拥有的数据"
+        ]
+      },
+      {
+        "label": "尺寸预算",
+        "any": [
+          "尺寸预算",
+          "尺寸/预算"
+        ]
+      },
+      {
+        "label": "单独运行",
+        "any": [
+          "单独运行"
+        ]
+      }
+    ]
+  }
 }

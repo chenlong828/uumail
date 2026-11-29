@@ -20,7 +20,7 @@ component: CMP-DOMAIN
 - 拥有的数据：无持久数据。
 - 变化轴：领域概念本身的字段与语义（邮件、文件夹、发送意图）。
 - 公开契约：`CMP-DOMAIN#MailGateway`、`#MailWriteGateway`（T-1114-10 设计，2026-11-14 已实现；作为非可选生产能力注入）、`#SyncStore`、`#CredentialStore`、`#Notifier`、`#AttachmentFiles`、`#MailClock`、`#ContactAddress`、`#ContactEnvelope`、`#ContactDirectory`、`#RecipientText`（2026-11-18 新增，REQ-0022/SCN-0017）、`#Folder.isSentItems`（2026-11-24 新增，REQ-0038）；能力 ID 由各操作名引用（如 `CMP-DOMAIN#fetchBody`、`#ContactDirectory.suggestions`）。
-- 入口：`Sources/MailDomain/Values.swift#AccountID`、`Ports.swift#MailGateway`、`Errors.swift#MailError`、`Configuration.swift#ServerConfiguration`、`Contacts.swift#ContactAddress`、`#ContactEnvelope`、`#ContactDirectory`、`#RecipientText`（2026-11-18 新增）
+- 入口：`Sources/MailDomain/Values.swift#AccountID`、`Errors.swift#MailError`、`Configuration.swift#ServerConfiguration`、`Contacts.swift#ContactAddress`、`#ContactEnvelope`、`#ContactDirectory`、`#RecipientText`（2026-11-18 新增；`MailGateway` 已于 2026-11-24 随同步契约迁至 `CMP-SYNC-CONTRACT`）
 - 依赖：仅 Foundation。扇出 0。
 - 冷热：两侧共用；只做值传递。
 - 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-DOMAIN`）；2026-11-29 实测 835 行（`Values` 334 + `Contacts` 209 + `EnvelopeParser` 118 + `Configuration` 67 + `AddressList` 57 + `Ports` 26 + `Errors` 24）。会议值类型已迁 `CMP-MEETING-DOMAIN`（682），同步契约已迁 `CMP-SYNC-CONTRACT`（175）；本组件不再依赖会议子域（2026-11-24 R77 关闭）。当前已超预算，债务登记在 `Scripts/project-baseline.json`。

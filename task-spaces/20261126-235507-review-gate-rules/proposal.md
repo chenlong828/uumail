@@ -120,7 +120,7 @@ updated: 2026-11-26
 
 > 这张表是整份草案里最有说服力的部分：**规则已经存在，只是没有机器去读它**。
 
-## 4. 建议的规则集与门限（28 条）
+## 4. 规则集与门限（初版 28 条，§13 增补 7 条）
 
 级别含义同来源；`存量` 指进入 `baseline.json` 的只减不增项。**未注明的阈值都是本次按 §3 实测校准的结果，不是照搬来的。**
 
@@ -402,7 +402,7 @@ wc -l Sources/MailStore/*.swift Sources/EASAdapter/EASAdapter.swift
 | 存量基线 | `Scripts/project-baseline.json`：**37 个键 / 9 类规则**，按「实测值」存 |
 | 入口 | `Scripts/check-all.sh`：架构门 + SwiftLint + 项目级，一道命令跑完 |
 
-实现清单（19 条执行 / 8 条委托 / 1 条声明为 SKIP）：
+实现清单（**26 条执行** / 8 条委托 / 1 条声明为 SKIP；U-29–U-35 见 §13）：
 
 | 状态 | 规则 |
 |---|---|
@@ -512,3 +512,35 @@ wc -l Sources/MailStore/*.swift Sources/EASAdapter/EASAdapter.swift
 | 全门 | `check-all.sh --full --gate` 通过；U-02 现在也守 `CMP-CLI 284/400` |
 
 边界：组件规格的**历史增量小节**仍保留写入当时的数字（17 处，例如「新增文件 ≤300 行」），它们是记录不是权威；门禁只认模块卡的「尺寸预算」行与 `project-rules.json`。
+
+## 13. 只认脚本：文档软规则的下沉（2026-11-29）
+
+原则：**判定只信脚本**。文档（architecture、组件规格、risks）只写「为什么」与「实测快照」；文档里出现而脚本没实现的口径，按「待补的脚本缺口」处理，不再当作可引用的规则。
+
+### 13.1 本轮下沉的 7 条（原来是散文）
+
+| 规则 | 原本文档位置 | 判定方式 | 首次运行抓到的问题 |
+|---|---|---|---|
+| U-29 目标扇出 | architecture §2.5「预算」列 | Package.swift 声明依赖数 vs 配置的 fanout 预算；组合根豁免 | 无越界（Scenes 7/8 压线） |
+| U-30 依赖与目标白名单 | §2.4 禁止边、各组件规格「不新增 target/依赖」 | 新 target / 外部依赖 / 版本钉住必须先在配置登记 | 无越界（GRDB.swift 7.12.0 exact 已登记） |
+| U-31 规格页入口引用 | 各组件规格「入口：」行 | 引用的文件与符号必须存在 | **2 处真漂移**：`MailGateway` 已迁 `CMP-SYNC-CONTRACT`、`WBXML` 已改名 `WBXMLCodec` |
+| U-32 单独运行命令 | 各组件规格「单独运行」行 | `Scripts/*` 存在；`--filter` 指向真实测试 target 或测试类型 | **4 条死命令**：`MeetingStoreTests`/`CalendarSceneTests`/`WBXMLTests` 是套件类型（已放宽为合法）、`OutboxStoreTests` 根本不存在 |
+| U-33 数据所有权（SQL 落点） | architecture §5「数据所有权」、§2.4 | 存储组件之外不得出现 `execute(sql:`/`DatabaseQueue(`/`SELECT`/`CREATE TABLE` 等 | 无越界（存储组件内 31/31/6 处由白名单放行） |
+| U-34 规格字段完整性 | doc-layout-spec「组件规格缺数据所有权/预算/单独运行」 | 每份组件规格必须有这三类字段（同义词容忍） | 1 处：`CMP-CLI` 缺「单独运行」 |
+| U-35 文档契约 | doc-layout-spec 的 frontmatter 规则 | `doc/design/**` 的 layer/status/updated；组件规格 `component` 与目录一致；场景卡 `flow`/`scenario` 与路径一致 | 无违例（54 份文档全过） |
+
+### 13.2 顺带修掉的真问题
+
+- `CMP-DOMAIN` 入口还写着已经迁走的 `MailGateway`；`CMP-EAS` 入口写着不存在的 `WBXML` 类型 —— 都已按实际符号改正。
+- `CMP-OUTBOX-STORE` 的「单独运行」是死命令，且它 **535 行没有任何直接测试**（`OutboxStore` 在 Tests 里零引用）——已改为真实命令并登记 **R78**。
+- `CMP-CLI` 补「单独运行」；`risks.md` 更新到 2026-11-29 并追加变更记录。
+
+### 13.3 仍不交给脚本的（有意为之）
+
+契约语义与不变量、冷热路径设计与资源隔离、事务边界、删除测试、命名可读性、「这段改动是否属于本任务」。这些进工序 `review.md` 的四档裁决，机器只给 PASS/FAIL 信号，不给结论。
+
+### 13.4 验证
+
+- 7 条新规则全部做了**负向验证**：注入违规后 `check-project.py` 必须 exit 1 并命中对应规则，验证后自动还原（U-29 压预算、U-30 删登记、U-31 加假符号、U-32 改假 filter、U-33 塞 SQL、U-34 删字段、U-35 删 status，逐条 OK）。
+- 发现并修掉一个自研 bug：U-33 第一版在**剥离字符串后**才扫 SQL，而 SQL 正住在 Swift 字符串里，导致永远 0 命中；改为只剥注释。
+- 基线仍为 31 键（新规则在修正文档后无新增），`check-all.sh --full --gate` 通过。

@@ -26,6 +26,7 @@ component: CMP-CLI
 - 公开契约：命令行参数与退出码（`0` 成功，`2` 用法/缺参，`3` 业务/协议错误）。
 - 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-CLI`）；2026-11-29 实测 284 行（`UumailCtl`）。上限按同类单组件 target 收口，2026-11-29 首次登记，具体值见规则文件。
 - 入口：`Sources/uumailctl/UumailCtl.swift#UumailCtl`
+- 单独运行：`./Scripts/swiftw run uumailctl -- --help`（命令自检）；端到端见 `CMP-EAS/playbook.md` §7
 - 依赖：`Composition`、`Scenes`、`MailDomain`、`EASClient`。扇出 4（含 D8 例外）。
 - 冷热：冷。
 - 删除测试：删掉后真机排障与端到端验证无入口。

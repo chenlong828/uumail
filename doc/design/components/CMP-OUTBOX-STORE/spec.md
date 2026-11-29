@@ -24,7 +24,7 @@ component: CMP-OUTBOX-STORE
 - 依赖：`MailDomain`（`OutboxItem`/`Draft`/`AccountID`/`OutboxID`）、GRDB（`DatabaseQueue`）。扇出 2。
 - 冷热：冷（投递泵 30s 周期与入队一次），与 UI 热读共享同一队列但事务短。
 - 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-OUTBOX-STORE`）；2026-11-29 实测 535 行（`OutboxStore` 216 + `OutboxStore+Drafts` 177 + `OutboxStore+DraftSync` 142）。草稿读写并入后已超预算，债务登记在 `Scripts/project-baseline.json`。
-- 单独运行：`./Scripts/swiftw test --filter OutboxStoreTests`
+- 单独运行：`./Scripts/swiftw test --filter OutboxTests`（投递链路）；`OutboxStore` 的草稿表读写目前**没有直接测试**，由 `MailStoreTests` 间接覆盖，缺口已登记在 `plan/risks.md`
 - 删除测试：删掉后 outbox SQL 回到 `MailStore`，后者重新超预算且拥有两个无业务关联的数据集 → 复杂度集中，是真边界。
 
 ## 契约卡：OutboxStore v1
