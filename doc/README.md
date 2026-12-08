@@ -36,6 +36,8 @@ macOS 原生邮件客户端，只走 Exchange ActiveSync（以「一台已登记
 
 2026-11-27 追加并交付（W-M3-24，草稿与服务器 Drafts 双向合并同步）：草稿箱现在与服务器 Drafts 文件夹对账。协议走 EAS 16.1 的 `Sync` 在 Drafts 文件夹 `Add/Change/Delete`（MS-ASEMAIL §4.4）；schema v13 给 `outbox` 加 `server_id`/`draft_hash` 并新增 `draft_tombstones`。同步顺序「先拉后推」：服务器新增/修改按内容指纹合并，两边都改过时**两份都保留**（原行收服务器版，本地改动复制成新草稿并同轮上传）；服务器删除而本地改过则解绑保留；未绑定本地草稿上传并绑定；删除/发送已绑定草稿在同一事务落 tombstone，离线后补删。单飞在 `SyncScene.syncDrafts()`，触发点为进入草稿箱/存草稿/删除/发送。`REQ-0044` `delivered`、`SCN-0031` 增量 `verified`（`T-SCN-0031-05`）；486 tests / 83 suites、架构 4/4；真实网关冒烟 **PASS**（临时库上传草稿→服务器正文可读→本地删除→服务器副本消失；另实测两个网关行为——写响应 SyncKey 被拒、Drafts 为空时窗口 Sync 返回 3/4——均已处理），未动用户真实本地库；多设备/OWA 冲突合并未人工验证。需求索引改为 REQ-0001…0044。
 
+2026-12-08 追加需求并完成设计（W-M3-27，`T-1208-01`）：`REQ-0045`（密码变更后的自动重认证，`accepted`）。现状是服务器改密后 reads 401 → `authFailed`、自动刷新一停到底，写 401 还被映射成「设备未登记」，待发信落成 `failed_permanent` 且无入口；应用内也没有重配页，只能改 Keychain/`.env` 后重启。新需求要求认证失败时自动弹密码框（服务器/账号/设备 ID 只读，只补密码），校验成功才覆盖凭据，随后恢复自动刷新、自动补发因认证失败的永久失败发件并补一轮草稿同步；取消后本轮不再自动弹，状态栏留「重新输入密码…」入口。六项口径 2026-12-08 人工确认（含设计门 P1：凭据盒热更新、写 401 失败后探测、只写 Keychain 不改 `~/.uumail.env`），决策见 `history/decisions/2026-12-08-reauth-prompt.md`，提案见 `task-spaces/20261208-093500-reauth-prompt/design.md`；新建场景 `SCN-0032`（`mail/access/credential-recovery`）当日实现并转 `verified`，`REQ-0045` 转 `delivered`；`T-1208-02…08` 完成，502 tests / 86 suites、架构 4/4、`make-app.sh` 成功；真实改密冒烟与 sheet 视觉验收仍为发布前人工项。需求索引改为 REQ-0001…0045。
+
 ## 阅读顺序
 
 1. [architecture.md](design/architecture.md) — 现行分层、target、九条核心契约、冷热路径、组合根规则、D1–D10 决策与实施阶段。先读这一篇。
@@ -43,7 +45,7 @@ macOS 原生邮件客户端，只走 Exchange ActiveSync（以「一台已登记
 3. 组件规格（`design/components/`）：`CMP-DOMAIN`（值类型/端口）、`CMP-STORE`（数据）、`CMP-SYNC`、`CMP-OUT`、`CMP-EASADAPTER`、`CMP-SCN-{ACCOUNT,SYNC,READ,COMPOSE}`、`CMP-PRES`、`CMP-ROOT`、`CMP-CLI`、`CMP-APP`。
 4. [design/scenarios/](design/scenarios/) — 业务功能树 `mail/{access,receive,read,send}/<场景>` 与 `settings/appearance/<场景>`，运行序、入口与测试证据。
 5. [roadmap.md](plan/roadmap.md)、[risks.md](plan/risks.md)、[open-questions.md](plan/open-questions.md) — 里程碑、风险、待拍板项。
-6. [requirements/](requirements/) — 每个用户可感知动作一张卡（REQ-0001…0044）。
+6. [requirements/](requirements/) — 每个用户可感知动作一张卡（REQ-0001…0045）。
 7. [history/](history/) — 已归档的[范围与关键决策](history/decisions/2026-11-09-scope-baseline.md)、[附件缓存上限](history/decisions/2026-11-09-attachment-cache-cap.md)、[正文契约 D10](history/decisions/2026-11-13-fetched-body-contract.md)、[EAS 探针](history/works/2026-11-09-eas-probe/result.md)、[M1 账号接入](history/works/2026-11-09-m1-account-access/result.md)、[M4 加固](history/works/2026-11-09-m4-hardening/result.md)、[场景重构收口](history/works/2026-11-10-scene-refactor/result.md)、[HTML 回复](history/works/2026-11-17-html-reply/result.md)、[同步状态误判](history/works/2026-11-17-sync-state/result.md)、[附件下载修复](history/works/2026-11-21-attachment-fetch/result.md)、[内联图 ContentId](history/works/2026-11-21-inline-image-content-id/result.md)、[正文宽表适配与附件条过滤](history/works/2026-11-23-table-adapt/result.md)、[开发凭据文件](history/works/2026-11-21-dev-dotenv/result.md)、[风险收口与登记复核](history/decisions/2026-11-24-risk-closeout.md)、[风险与开放问题拍板](history/decisions/2026-11-24-risk-review-decisions.md)。只作记忆，不作设计依据。
 
 ## 入口

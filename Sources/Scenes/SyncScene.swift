@@ -135,6 +135,12 @@ public actor SyncScene {
         autoRefreshTask = nil
     }
 
+    /// Re-arms the automatic loop after credentials were recovered (REQ-0045). The stream
+    /// that hit `authFailed` already finished; the caller starts a new one afterwards.
+    public func resumeAutoRefresh() {
+        autoRefreshPaused = false
+    }
+
     // MARK: - Rules
 
     private func performRefresh() async -> RefreshOutcome {

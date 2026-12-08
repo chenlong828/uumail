@@ -2,7 +2,7 @@
 layer: design
 module: scenes
 status: active
-updated: 2026-11-18
+updated: 2026-12-08
 component: CMP-SCN-COMPOSE
 ---
 
@@ -144,3 +144,7 @@ component: CMP-SCN-COMPOSE
 ## 设计增量：草稿删除（REQ-0044，2026-11-27，P3，已实现）
 
 - `ComposeScene.deleteDraft(_:account:)` 删本地草稿行；已绑定服务器副本时由 store 在同一事务写 tombstone，等待草稿同步删除服务器副本。
+
+## 设计增量：认证恢复后补投（REQ-0045，2026-12-08，P3，已实现）
+
+- 新增 `retryCredentialFailures(account:) -> Int`：只把 `failed_permanent` 且 `lastError == "authFailed"` 的行交给 `Outbox.retry`，返回补投条数；其他永久失败与 `failed_retryable` 不动。

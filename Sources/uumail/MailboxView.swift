@@ -39,6 +39,14 @@ struct MailboxView: View {
             mailboxToolbar
         }
         .background(ToolbarTooltipInstaller().frame(width: 0, height: 0))
+        .sheet(isPresented: credentialPromptBinding) {
+            CredentialRecoveryView(viewModel: viewModel)
+        }
+        .alert("登录钥匙串已更新", isPresented: credentialHintBinding) {
+            Button("好") { viewModel.clearCredentialHint() }
+        } message: {
+            Text(viewModel.credentialHint ?? "")
+        }
         .onChange(of: section) { _, value in switchSection(to: value) }
         // A SwiftUI window's scenePhase stays `.active` when the app is deactivated on
         // macOS (measured 2026-11-14), so foreground state comes from NSApplication:
@@ -238,37 +246,6 @@ struct MailboxView: View {
             withAnimation { proxy.scrollTo(key, anchor: .center) }
         }
         }
-    }
-
-    private var statusBar: some View {
-        HStack {
-            if let deleteError = viewModel.deleteErrorText {
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                Text(deleteError).lineLimit(1)
-            } else if let markReadError = viewModel.markReadErrorText {
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                Text(markReadError).lineLimit(1)
-            } else {
-                switch viewModel.sync.phase {
-                case .idle:
-                    Text(viewModel.sync.lastSyncedAt.map { "上次同步 \(DisplayFormat.timestamp($0))" } ?? "就绪")
-                case .syncing:
-                    ProgressView().controlSize(.small)
-                    Text("同步中…")
-                case .failed(let message):
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                    Text(message).lineLimit(1)
-                }
-            }
-            Spacer()
-            Text("\(viewModel.visibleMessages.count) 封")
-                // 225% truncates the status text; the count must stay visible.
-                .layoutPriority(1)
-        }
-        .scaledFont(.caption)
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
     }
 
 }

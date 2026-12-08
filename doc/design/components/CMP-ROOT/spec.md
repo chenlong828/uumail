@@ -2,7 +2,7 @@
 layer: design
 module: composition
 status: active
-updated: 2026-11-25
+updated: 2026-12-08
 component: CMP-ROOT
 ---
 
@@ -34,7 +34,7 @@ component: CMP-ROOT
 - 入口：`Sources/Composition/AppComposition.swift#AppComposition`、`CommandLineComposition.swift#CommandLineComposition`、`OutboxPump.swift#OutboxPump`、`GatewayFactory.swift#GatewayFactory`
 - 依赖：其余 8 个库 target（`MailDomain`、`MailStore`、`SyncEngine`、`Outbox`、`EASClient`、`EASAdapter`、`Scenes`、`Presentation`）。组合根豁免扇出。
 - 冷热：启动一次；运行期只做路由，不进热路径。
-- 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-ROOT`，只有单文件上限）；2026-11-29 实测 946 行（`AppComposition` 197、`CommandLineComposition` 137、`DotEnvCredentialStore` 133、`ConfigurationSource` 114，其余见文末增量）。
+- 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-ROOT`，只有单文件上限）；2026-12-08 实测 1075 行（`AppComposition` 193、`AppComposition+Credentials` 107、`CommandLineComposition` 137、`DotEnvCredentialStore` 133、`ConfigurationSource` 114、`CredentialBox` 20，其余见文末增量）。
 - 单独运行：`./Scripts/swiftw test --filter CompositionTests`
 - 删除测试：删掉后各入口各自装配、环境分支散落 → 真边界。
 
@@ -141,3 +141,10 @@ component: CMP-ROOT
 - `DotEnvCredentialStore`：`load` 读 `EAS_EMAIL`（缺省 `""`），`save` 写 `EAS_EMAIL=\(quote(configuration.email))`；空值也写，保证「读 → 写」往返不丢显式/空状态，且不改变 `0600` 与原子替换路径。
 - 真实发信证据（2026-11-25）：错误 `From`（`账号@mail.hundsun.com`）时网关返回 **502**，发送失败；同一封测试信改用正确邮箱地址后发送成功，`uumailctl sync-sent` 从服务器 Sent Items 拉到 **12 封**（含测试信）。开发机 `~/.uumail.env` 已补 `EAS_EMAIL`（用户授权，值不记录在文档）。失败可见性沿用既有中文错误文案；App 的 `try?` 只作用于地址迁移，不影响发信错误路径（仍由 `Outbox`/场景呈现）。
 - 边界：组合根仍只做「读配置 → 选实现 → 注入」；地址比较与更新是 `REQ-0039` 的数据迁移例外，不引入业务重试或 UI 文案。App 启动时会把现有 `accounts.address` 迁移为显式地址。
+
+## 设计增量：凭据恢复与装配拆分（REQ-0045 / SCN-0032，2026-12-08，P1，已实现）
+
+- 新增 `CredentialBox`（`Sources/Composition/CredentialBox.swift`，actor）：运行期密码真源；`PlatformGateway.make` 接受可选 `passwordProvider` 并注入 `EASClient`，校验网关不注入（候选密码直接生效）。
+- `AppComposition.reauthenticate(password:)`：以当前账号字段 + 新密码构造 `AccountInput`，调用 `AccountSetupScene.refreshCredentials`（probe → provision → credentials）验证并写 Keychain，不动账号行与同步 key；成功写盒并 `adoptConfiguration`，失败不覆盖旧凭据。来源为 `~/.uumail.env` 时返回 `dotenvStaleNotice`，**不改写**该文件（D3）。
+- 组合根拆分：`AppComposition.swift` 193 行（≤200），`AppComposition+Credentials.swift` 107 行承载恢复与 mailbox 装配；`makeSetupScene` 使用 `setupGatewayFactory`。
+- 测试：`AppCompositionTests`（成功存密、失败不覆盖、dotenv 提示）。

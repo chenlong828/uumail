@@ -123,4 +123,25 @@ struct SyncSceneTests {
         #expect(manual.error == .authFailed)
         #expect(await gateway.provisionCalls == 2)
     }
+
+    @Test("resuming after a credential recovery makes the loop run again (REQ-0045)")
+    func resumeAfterCredentialRecovery() async throws {
+        let gateway = FakeGateway(
+            folders: FolderListing(folders: [inboxFolder], syncKey: "7"),
+            deltas: makeSyncDeltas(added: 1),
+            provisionError: .authFailed
+        )
+        let scene = makeScene(gateway: gateway)
+        #expect(await scene.refresh().error == .authFailed)
+
+        await gateway.setProvisionError(nil)
+        await scene.resumeAutoRefresh()
+
+        let stream = await scene.startAutoRefresh(every: .seconds(60))
+        var iterator = stream.makeAsyncIterator()
+        let first = await iterator.next()
+        #expect(first?.report?.added == 1)
+        #expect(first?.error == nil)
+        await scene.stopAutoRefresh()
+    }
 }

@@ -2,7 +2,7 @@
 layer: design
 module: eas
 status: active
-updated: 2026-11-21
+updated: 2026-12-08
 component: CMP-EAS
 ---
 
@@ -23,7 +23,7 @@ component: CMP-EAS
 - 入口：`Sources/EASClient/EASClient.swift#EASClient`、`URLSessionTransport.swift#URLSessionTransport`（`WBXMLCodec` 住在 `CMP-WBXML`）
 - 依赖：Foundation（URLSession）、WBXML 编解码、传输层。扇出 0 本仓 target。
 - 冷热：冷；独立 URLSession、连接数受限。
-- 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-EAS`）；2026-11-29 实测 1278 行（`EASClient` 1193 + `URLSessionTransport` 85）。`WBXML.swift`（363 行）已于 2026-11-24 析出到 `CMP-WBXML`（同 target、独立测试），本组件因此回到预算内。
+- 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-EAS`）；2026-12-08 实测 1331 行（`EASClient` 1226 + `URLSessionTransport` 85 + `EASClient+WriteClassification` 20）。`WBXML.swift`（363 行）已于 2026-11-24 析出到 `CMP-WBXML`（同 target、独立测试），本组件因此回到预算内。
 - 单独运行：`./Scripts/swiftw test --filter EASClientTests`；协议探活另有命令行入口，见 playbook §7。
 - 删除测试：删掉后 `EASAdapter` 要自己拼 HTTP 与 WBXML，版本降级复制两份 → 复杂度集中，是真边界。
 
@@ -252,3 +252,11 @@ component: CMP-EAS
 - 新增 `EASDraft`/`EASDraftWriteResult` 与 `createDraft/updateDraft/deleteDraft`：同一 `Sync` 命令的 `Commands/Add|Change|Delete`，Add 带 `ClientId`、`ApplicationData`（`To`/`Cc`/`Subject`/`Body`（Type=2 HTML））；响应解析 `Collection/SyncKey` 与 `Responses`（`ServerId`/`Status`）。
 - 错误映射沿用：collection status 3/4 → `syncKeyInvalid`，其它非 1 → `permanent`；空 body 仍按既有写路径处理。
 - 真实网关实测（2026-11-27，临时库）：`Sync Add`/`Sync Delete` 在 Drafts 文件夹可用；`Add`/`Delete` 响应返回的 `SyncKey` 被下一次 `Sync` 以 status 3/4 拒绝（写后需重新 `SyncKey=0` 引导）；Drafts 文件夹**为空**时窗口 `Sync` 也返回 3/4，而有草稿时正常。证据 `task-spaces/20261127-152500-draft-smoke/probe/{smoke4.txt,keyprobe2.txt,emptytest.txt}`。
+
+## 设计增量：运行期凭据与写 401 归类（REQ-0045 / SCN-0032，2026-12-08，P1，已实现）
+
+- `EASClient` 新增可选 `passwordProvider: @Sendable () async -> String?`（init 默认 nil，旧调用不变）：每次请求取当前密码拼 `Authorization`，为 nil 时仍用 `configuration.password`。运行期真源是组合根的 `CredentialBox`（见 `CMP-ROOT`）。
+- 新增 `EASClient+WriteClassification.swift`：`classifyWriteFailure(_:)` 在写命令 401（`deviceNotRegistered`）后用同凭据发一次 `OPTIONS`；探测 401 → `authFailed`，探测成功 → 保持 `deviceNotRegistered`。错误类型仍是 `EASError`，不进入 adapter。
+- 401 语义更新：写 `Sync` 的 401 不再无条件 `deviceNotRegistered`，最终结果由探测决定；读 401 与 `SendMail` 401 不变。
+- 尺寸：`EASClient` 1226 行、`EASClient+WriteClassification` 20 行（组件 1331/1500）。`EASClient` 超出 SwiftLint 400 行基线，本次按新增行数更新基线计数；拆文件另立工序。
+- 测试：`Tests/EASClientTests/EASCredentialTests.swift`（provider 逐请求生效、无 provider 时静态密码）；`EASAdapterTests`（写 401 + 探测 401 → `authFailed`；探测 200 → `deviceNotRegistered`）。

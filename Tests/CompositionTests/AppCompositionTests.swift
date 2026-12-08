@@ -194,4 +194,67 @@ struct AppCompositionTests {
         #expect(try store.accounts().isEmpty)
         composition.stop()
     }
+
+    @Test("T-SCN-0032-01: a verified password is stored and becomes the running configuration")
+    func reauthenticateStoresVerifiedPassword() async throws {
+        let store = try makeAssemblyStore(withAccountRow: true)
+        let gateway = AssemblyGateway(folders: makeFolderListing(), deltas: makeSyncDeltas())
+        let credentials = RecordingCredentialStore(saved: makeAssemblyConfiguration())
+        let composition = AppComposition(
+            store: store,
+            credentials: credentials,
+            configuration: makeAssemblyConfiguration(),
+            gatewayFactory: makeGatewayFactory(gateway),
+            notifier: RecordingNotifier()
+        )
+
+        let outcome = await composition.reauthenticate(password: "new-secret")
+
+        #expect(outcome == .success(dotenvStaleNotice: false))
+        #expect(credentials.saveCalls == 1)
+        #expect(credentials.saved?.password == "new-secret")
+        #expect(credentials.saved?.deviceID == "DEV", "only the password may change")
+        #expect(composition.configuration?.password == "new-secret")
+        composition.stop()
+    }
+
+    @Test("T-SCN-0032-04: a rejected password never overwrites the stored credential")
+    func reauthenticateRejectionKeepsOldPassword() async throws {
+        let store = try makeAssemblyStore(withAccountRow: true)
+        let gateway = AssemblyGateway(probeError: .authFailed)
+        let credentials = RecordingCredentialStore(saved: makeAssemblyConfiguration())
+        let composition = AppComposition(
+            store: store,
+            credentials: credentials,
+            configuration: makeAssemblyConfiguration(),
+            gatewayFactory: makeGatewayFactory(gateway),
+            notifier: RecordingNotifier()
+        )
+
+        let outcome = await composition.reauthenticate(password: "wrong")
+
+        #expect(outcome == .failure(.authFailed))
+        #expect(credentials.saveCalls == 0)
+        #expect(composition.configuration?.password == "secret")
+        composition.stop()
+    }
+
+    @Test("T-SCN-0032-06: a dotenv-sourced run reports the file as stale instead of rewriting it")
+    func reauthenticateReportsDotenvNotice() async throws {
+        let store = try makeAssemblyStore(withAccountRow: true)
+        let gateway = AssemblyGateway(folders: makeFolderListing(), deltas: makeSyncDeltas())
+        let composition = AppComposition(
+            store: store,
+            credentials: RecordingCredentialStore(saved: makeAssemblyConfiguration()),
+            configuration: makeAssemblyConfiguration(),
+            gatewayFactory: makeGatewayFactory(gateway),
+            notifier: RecordingNotifier(),
+            credentialsFromDotEnv: true
+        )
+
+        let outcome = await composition.reauthenticate(password: "new-secret")
+
+        #expect(outcome == .success(dotenvStaleNotice: true))
+        composition.stop()
+    }
 }

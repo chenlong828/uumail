@@ -2,7 +2,7 @@
 layer: design
 module: scenes
 status: active
-updated: 2026-11-17
+updated: 2026-12-08
 component: CMP-SCN-SYNC
 ---
 
@@ -74,3 +74,7 @@ component: CMP-SCN-SYNC
 
 - 只依赖 `SyncEngine` 与 `MailDomain` 端口；不 import `MailStore`/`Outbox`/EAS。
 - 不写库、不发网络；刷新与通知的观测值由 `RefreshOutcome` 暴露。
+
+## 设计增量：认证恢复后重启自动刷新（REQ-0045，2026-12-08，P3，已实现）
+
+- 新增 `resumeAutoRefresh()`：清 `autoRefreshPaused`，由调用方随后重新 `startAutoRefresh`。暂停条件（`authFailed`/`policyBlocked`）与通知规则不变。

@@ -21,12 +21,18 @@ public typealias GatewayFactory = @Sendable (ServerConfiguration) -> GatewayEndp
 
 /// The only place that constructs the production gateway (spec §7).
 enum PlatformGateway {
-    static func make(_ configuration: ServerConfiguration) -> GatewayEndpoints {
+    /// `passwordProvider` is the runtime credential source (REQ-0045). Validation gateways
+    /// leave it nil so the candidate configuration's own password is used.
+    static func make(
+        _ configuration: ServerConfiguration,
+        passwordProvider: (@Sendable () async -> String?)? = nil
+    ) -> GatewayEndpoints {
         let easConfiguration = ConfigurationSource.easConfiguration(configuration)
         let adapter = EASAdapter(
             client: EASClient(
                 configuration: easConfiguration,
-                transport: URLSessionTransport(configuration: easConfiguration)
+                transport: URLSessionTransport(configuration: easConfiguration),
+                passwordProvider: passwordProvider
             )
         )
         // The same adapter instance serves both ports; assembly tests assert this shape.

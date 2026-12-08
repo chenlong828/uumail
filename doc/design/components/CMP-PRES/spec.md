@@ -2,7 +2,7 @@
 layer: design
 module: presentation
 status: active
-updated: 2026-11-25
+updated: 2026-12-08
 component: CMP-PRES
 ---
 
@@ -732,3 +732,10 @@ component: CMP-PRES
 
 - `MailboxViewModel.refreshDrafts()`：先读本地列表立即显示，再后台 `SyncScene.syncDrafts()` 合并，完成后重读；`deleteDraft(_ record:)` 删行（含 tombstone）后刷新并触发同步。
 - 触发器：进入草稿箱、`存草稿`、删除、发送后；同步失败不回滚本地。
+
+## 设计增量：认证失效提示与恢复动作（REQ-0045 / SCN-0032，2026-12-08，P1，已实现）
+
+- `MailboxViewModel` 新增 `credentialIdentity: CredentialIdentity`、`credentialFailureText`、`credentialPromptIsPresented`、`credentialSubmissionError`、`credentialHint`、`isSubmittingCredential`；`apply` 遇 `authFailed` 置错误并每运行周期自动开一次弹窗；取消后抑制自动弹窗，状态栏入口仍可手动打开。
+- 方法在 `MailboxViewModel+Credential.swift`：`presentCredentialPrompt`/`dismissCredentialPrompt`/`submitPassword`/`clearCredentialHint`；成功后 `resumeAutoRefresh` + 重启刷新流、`retryCredentialFailures`、`syncDrafts`。`invalidInput`/离线错误只进 sheet 文案，不覆盖凭据。
+- 文件拆分：`MailboxViewModel.swift` 293 行、`+Credential` 78、`+Refresh` 89、`+SearchDwell` 52；`sync`/`markReadErrorText` 的 setter 由 `private(set)` 放宽到 `internal(set)`，供跨文件扩展写入。
+- 测试：`Tests/PresentationTests/CredentialRecoveryTests.swift`（`T-SCN-0032-01…06`）。

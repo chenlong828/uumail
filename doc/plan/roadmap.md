@@ -738,6 +738,25 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 |---|---|---|---|
 | `T-1130-02` | `change` | `CMP-HTML` | `HTMLText.plainText`/`decodeEntities` 单次扫描；真实 2 MB 正文 plainText 0.54s、quotedEmail 0.63s；`HTMLSupportTests/HTMLTextTests`（1.5 MB+ <3s、实体/标签语义）；全量 488/84、架构 4/4；证据 `task-spaces/20261130-0030-forward-hang/evidence/` |
 
+## W-M3-27 任务表（认证失效重认证）
+
+来源：`REQ-0045`（2026-12-08，`accepted`）、新建 `SCN-0032`（`mail/access/credential-recovery`，`designed`）、决策 `history/decisions/2026-12-08-reauth-prompt.md`。定级 **P1**（核心失败语义 + `EASClient` 公共契约 + 运行期凭据所有权）；口径 2026-12-08 人工确认：只补密码、取消后本轮不自动弹且状态栏留入口、成功后补发失败发件并补草稿同步、凭据盒、写 401 失败后探测、只写 Keychain + dotenv 提示。
+
+范围：`authFailed` 触发一次密码框（主窗与浮窗共用一个状态）；写 401 经 `OPTIONS` 探测归类；新密码校验成功才覆盖凭据并更新运行期凭据盒；恢复自动刷新与通知；对 `authFailed` 造成的 `failed_permanent` 发件用 `Outbox.retry` 补投一次；补一轮 `syncDrafts`。不改 schema、不新增 target/依赖。
+
+| 任务 | 类型 | 组件 | 依赖 | 状态 | 出口 |
+|---|---|---|---|---|---|
+| `T-1208-01` | `design` | CMP-EAS / CMP-SYNC / CMP-PRES / CMP-ROOT | — | 已完成（2026-12-08） | P1 提案冻结、`SCN-0032` 落 `designed`、决策记录、任务表 |
+| `T-1208-02` | `change` | `CMP-EAS` / `CMP-EASADAPTER` | `T-1208-01` | 已完成（2026-12-08） | `passwordProvider` + `classifyWriteFailure`（探测 401 归类）；`EASCredentialTests`/`EASAdapterTests` |
+| `T-1208-03` | `change` | `CMP-ROOT` / `CMP-SCN-ACCOUNT` | `T-1208-02` | 已完成（2026-12-08） | `CredentialBox`、`AppComposition.reauthenticate`、Keychain 写回、dotenv 提示、配置更新；`AppCompositionTests` |
+| `T-1208-04` | `change` | `CMP-SYNC` / `CMP-PRES` | `T-1208-03` | 已完成（2026-12-08） | `resumeAutoRefresh`、认证失效状态与提交/取消/恢复动作、`retryCredentialFailures`；`CredentialRecoveryTests`/`SyncSceneTests` |
+| `T-1208-05` | `change` | `CMP-APP` | `T-1208-04` | 已完成（2026-12-08） | 密码 sheet、状态栏「重新输入密码…」入口、只读字段与 dotenv 提示 |
+| `T-1208-06` | `verify` | — | `T-1208-05` | 已完成（2026-12-08） | `T-SCN-0032-01…06` 通过；502 tests / 86 suites、架构 4/4；`SCN-0032` 转 `verified` |
+| `T-1208-07` | `doc` | — | `T-1208-06` | 已完成（2026-12-08） | `REQ-0045` 转 `delivered`、七组件增量、README、决策记录 |
+| `T-1208-08` | `release` | — | `T-1208-07` | 已完成（2026-12-08） | `make-app.sh` 成功、`dist/build-info.txt` 重写 |
+
+发布前人工项：真实改密后弹窗与恢复（需要用户配合在服务器侧改一次密码）、错误的密码一次、取消后入口、浮窗打开时的弹窗位置、浅色/深色与 VoiceOver。
+
 ## 批次纪律
 
 - 每个工序一次立一个 `works/` 目录；2026-11-14 起过程记录放工作区 `task-spaces/<run>/`，**任务表写在本文件对应工序节**，brief 只保留当次分析/范围，不维护第二份现行任务表；一个任务一个对话。

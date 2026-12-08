@@ -73,7 +73,7 @@ public struct EASAdapter: MailGateway, MailWriteGateway {
             )
             return Self.delta(result)
         } catch {
-            throw Self.map(error)
+            throw Self.map(await client.classifyWriteFailure(error))
         }
     }
 
@@ -86,7 +86,7 @@ public struct EASAdapter: MailGateway, MailWriteGateway {
             )
             return Self.delta(result)
         } catch {
-            throw Self.map(error)
+            throw Self.map(await client.classifyWriteFailure(error))
         }
     }
 
@@ -252,7 +252,7 @@ extension EASAdapter {
             )
             return DraftWriteResult(serverID: result.serverID, syncKey: result.syncKey)
         } catch {
-            throw Self.map(error)
+            throw Self.map(await client.classifyWriteFailure(error))
         }
     }
 
@@ -266,7 +266,7 @@ extension EASAdapter {
             )
             return DraftWriteResult(serverID: result.serverID, syncKey: result.syncKey)
         } catch {
-            throw Self.map(error)
+            throw Self.map(await client.classifyWriteFailure(error))
         }
     }
 
@@ -279,7 +279,7 @@ extension EASAdapter {
             )
             return DraftWriteResult(serverID: result.serverID, syncKey: result.syncKey)
         } catch {
-            throw Self.map(error)
+            throw Self.map(await client.classifyWriteFailure(error))
         }
     }
 

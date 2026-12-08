@@ -270,6 +270,10 @@ func makeMailboxFixture(
     clock: PresentationFixedClock = PresentationFixedClock(),
     write: any MailWriteGateway = UnsupportedWriteGateway(),
     files: PresentationFakeAttachmentFiles = PresentationFakeAttachmentFiles(),
+    credentialIdentity: CredentialIdentity = CredentialIdentity(
+        host: "mail.corp.test", account: "jdoe", deviceID: "DEV"
+    ),
+    reauthenticate: (@Sendable (String) async -> ReauthOutcome)? = nil,
     dwellSleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
 ) throws -> MailboxFixture {
     let store = try MailStore.inMemory()
@@ -307,6 +311,8 @@ func makeMailboxFixture(
         sync: syncScene,
         compose: composeScene,
         account: account,
+        credentialIdentity: credentialIdentity,
+        reauthenticate: reauthenticate,
         dwellSleep: dwellSleep
     )
     return MailboxFixture(

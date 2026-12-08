@@ -2,7 +2,7 @@
 layer: design
 module: eas
 status: active
-updated: 2026-11-14
+updated: 2026-12-08
 component: CMP-EASADAPTER
 ---
 
@@ -126,3 +126,8 @@ component: CMP-EASADAPTER
 ## 设计增量：草稿写命令适配（REQ-0044，2026-11-27，P3，已实现）
 
 - `EASAdapter` 实现 `MailWriteGateway` 的三个草稿方法：`DraftPayload → EASDraft`、结果映射回 `DraftWriteResult`，错误经既有 `map` 归一为 `MailError`。
+
+## 设计增量：写 401 经 EASClient 探测归类（REQ-0045，2026-12-08，P3，已实现）
+
+- 五个写命令的 catch 改为 `Self.map(await client.classifyWriteFailure(error))`；adapter 不再自行探测，EAS 错误到 `MailError` 的映射仍是唯一出口。
+- 组件 292/300 行不变；`classifyWriteFailure` 属于 `CMP-EAS`。

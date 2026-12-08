@@ -370,6 +370,10 @@ public actor EASClient {
     public static let attachmentResourceTimeout: TimeInterval = 600
 
     public let configuration: EASConfiguration
+    /// Runtime password source (REQ-0045). When set, every request asks it for the current
+    /// password instead of `configuration.password`, so a re-authenticated password takes
+    /// effect without rebuilding the client. `nil` keeps the static configuration.
+    public let passwordProvider: (@Sendable () async -> String?)?
     private let transport: any EASHTTPTransport
     private let codec: WBXMLCodec
     private let longHangThreshold: TimeInterval
@@ -381,16 +385,35 @@ public actor EASClient {
         transport: any EASHTTPTransport,
         codec: WBXMLCodec = try! WBXMLCodec.standard(),
         policyKey: String? = nil,
-        longHangThreshold: TimeInterval = 10
+        longHangThreshold: TimeInterval = 10,
+        passwordProvider: (@Sendable () async -> String?)? = nil
     ) {
         self.configuration = configuration
         self.transport = transport
         self.codec = codec
         self.policyKey = policyKey
         self.longHangThreshold = longHangThreshold
+        self.passwordProvider = passwordProvider
     }
 
     public func currentPolicyKey() -> String? { policyKey }
+
+    /// The password this request must use: the provider's current value when present,
+    /// otherwise the static configuration.
+    private func currentPassword() async -> String {
+        guard let passwordProvider, let password = await passwordProvider() else {
+            return configuration.password
+        }
+        return password
+    }
+
+    private func authorizationHeader(for password: String) -> String {
+        let user = configuration.domain.isEmpty
+            ? configuration.account
+            : "\(configuration.domain)\\\(configuration.account)"
+        let token = Data("\(user):\(password)".utf8).base64EncodedString()
+        return "Basic \(token)"
+    }
 
     // MARK: OPTIONS
 
@@ -398,7 +421,11 @@ public actor EASClient {
         let request = EASHTTPRequest(
             url: configuration.endpoint,
             method: "OPTIONS",
-            headers: baseHeaders(policyKey: nil, includeContentType: false),
+            headers: baseHeaders(
+                policyKey: nil,
+                includeContentType: false,
+                password: await currentPassword()
+            ),
             body: nil
         )
         let (response, elapsed) = try await perform(request)
@@ -1070,7 +1097,11 @@ public actor EASClient {
         let request = EASHTTPRequest(
             url: components.url!,
             method: "POST",
-            headers: baseHeaders(policyKey: overrideKey ?? policyKey, includeContentType: true),
+            headers: baseHeaders(
+                policyKey: overrideKey ?? policyKey,
+                includeContentType: true,
+                password: await currentPassword()
+            ),
             body: body,
             resourceTimeout: resourceTimeout
         )
@@ -1097,9 +1128,11 @@ public actor EASClient {
         }
     }
 
-    private func baseHeaders(policyKey: String?, includeContentType: Bool) -> [String: String] {
+    private func baseHeaders(
+        policyKey: String?, includeContentType: Bool, password: String
+    ) -> [String: String] {
         var headers: [String: String] = [
-            "Authorization": configuration.authorizationHeader,
+            "Authorization": authorizationHeader(for: password),
             "User-Agent": "Apple-iPhone18C4/2307.90",
             "MS-ASProtocolVersion": configuration.protocolVersion,
             "Accept-Language": "zh-CN,zh-Hans;q=0.9",

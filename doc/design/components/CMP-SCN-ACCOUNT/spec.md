@@ -2,7 +2,7 @@
 layer: design
 module: scenes
 status: active
-updated: 2026-11-25
+updated: 2026-12-08
 component: CMP-SCN-ACCOUNT
 ---
 
@@ -94,3 +94,7 @@ component: CMP-SCN-ACCOUNT
   - 迁移只改 `accounts.address`，不删账号、不动消息与文件夹；复用账号在后续步骤失败时保留原账号与数据，但已写入的地址不回滚（迁移与凭据保存不在同一事务）。
   - 空字段不是「清除地址」：它表示沿用 `账号@服务器地址`/已存地址，永远不触发把自定义地址重置为回退值。
 - 测试：`AccountSetupSceneTests.explicitEmail`（已有账号 + 显式 `email` → `accounts.address` 与 `ConnectedAccount.address` 均为新地址）、「a repeat connect reuses the existing account row」（留空 + 已存 `old@corp.test` → 返回并保留旧地址）；`legacyConfigurationDecoding` 覆盖旧配置回退（见 `CMP-DOMAIN`）。`SCN-0030` 3 正 1 反通过；全量 465 tests / 77 suites、架构 4/4。
+
+## 设计增量：重认证复用接入顺序（REQ-0045，2026-12-08，P3，已实现）
+
+- 新增 `refreshCredentials(_ input:)`：`validate`（probe → provision）通过后 `credentials.save`；不碰账号行、文件夹快照与同步 key，认证失败不写凭据。`connect` 的完整接入顺序不变。

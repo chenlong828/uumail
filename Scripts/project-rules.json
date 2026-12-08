@@ -38,7 +38,8 @@
       "spec": "CMP-EAS",
       "files": [
         "Sources/EASClient/EASClient.swift",
-        "Sources/EASClient/URLSessionTransport.swift"
+        "Sources/EASClient/URLSessionTransport.swift",
+        "Sources/EASClient/EASClient+WriteClassification.swift"
       ]
     },
     "CMP-WBXML": {

@@ -21,7 +21,21 @@ public final class MailboxViewModel {
     public internal(set) var inlineImageHTML: String?
     public internal(set) var bodyNotice: BodyNotice?
     public internal(set) var attachments: [Attachment] = []
-    public private(set) var sync = SyncPresentation()
+    public internal(set) var sync = SyncPresentation()
+    /// Set when a refresh was rejected for credentials (REQ-0045). The status bar shows
+    /// this text and offers the "re-enter password" entry.
+    public internal(set) var credentialFailureText: String?
+    /// Whether the password sheet is on screen.
+    public internal(set) var credentialPromptIsPresented = false
+    /// Inline error inside the sheet: wrong password, offline, storage failure.
+    public internal(set) var credentialSubmissionError: String?
+    /// One-time notice when the active credentials came from `~/.uumail.env`, which the
+    /// app never rewrites (D3 of `history/decisions/2026-12-08-reauth-prompt.md`).
+    public internal(set) var credentialHint: String?
+    public internal(set) var isSubmittingCredential = false
+    /// One automatic prompt per run; only a successful recovery re-arms it.
+    @ObservationIgnored var autoPrompted = false
+    @ObservationIgnored var autoPromptSuppressed = false
     public internal(set) var selection = Selection()
     /// Chinese, user-visible text for the last failed attachment download. Always derived
     /// from a normalized `MailError` (`ErrorText`), never a raw store error. The setter is
@@ -51,7 +65,7 @@ public final class MailboxViewModel {
     public private(set) var allowsRemoteContent = false
     /// Chinese, user-visible text for a failed manual mark-read. Always derived from a
     /// normalized `MailError`, never from a raw store/database error (REQ-0019 / F1).
-    public private(set) var markReadErrorText: String?
+    public internal(set) var markReadErrorText: String?
 
     /// Test seam for the local half of mark-read. Production seeds it with the scene call
     /// after `read` is assigned; it is internal and not part of the public contract.
@@ -61,15 +75,20 @@ public final class MailboxViewModel {
     let syncScene: SyncScene
     let composeScene: ComposeScene
     let account: AccountID
+    /// Read-only account facts for the re-authentication prompt (REQ-0045).
+    public let credentialIdentity: CredentialIdentity
+    /// Validates and stores a new password through the composition root. `nil` in probes
+    /// that only host the mail side; the prompt then cannot be submitted.
+    let reauthenticate: (@Sendable (String) async -> ReauthOutcome)?
     /// Wakes the composition's delivery pump after an enqueue. Composition owns the loop;
     /// the view model only forwards the signal.
     let onEnqueued: (@MainActor () -> Void)?
 
     @ObservationIgnored let dwell: MailboxDwell
     let deletion: MailboxDeletion
-    @ObservationIgnored private var isApplicationActive = true
+    @ObservationIgnored var isApplicationActive = true
     @ObservationIgnored var isDeleteInFlight = false
-    private var autoRefreshTask: Task<Void, Never>?
+    var autoRefreshTask: Task<Void, Never>?
     var bodyTask: Task<Void, Never>?
     @ObservationIgnored var inlineImageTask: Task<Void, Never>?
     var openingRef: MessageRef?
@@ -80,6 +99,8 @@ public final class MailboxViewModel {
         sync: SyncScene,
         compose: ComposeScene,
         account: AccountID,
+        credentialIdentity: CredentialIdentity = CredentialIdentity(host: "", account: "", deviceID: ""),
+        reauthenticate: (@Sendable (String) async -> ReauthOutcome)? = nil,
         onEnqueued: (@MainActor () -> Void)? = nil,
         dwellSleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
@@ -87,6 +108,8 @@ public final class MailboxViewModel {
         self.syncScene = sync
         self.composeScene = compose
         self.account = account
+        self.credentialIdentity = credentialIdentity
+        self.reauthenticate = reauthenticate
         self.onEnqueued = onEnqueued
         self.localMarkRead = { try read.markReadLocally($0) }
         self.dwell = MailboxDwell(sleep: dwellSleep)
@@ -209,86 +232,6 @@ public final class MailboxViewModel {
         (error as? MailError) ?? .storage(reason: String(describing: error))
     }
 
-    func ref(for message: Message) -> MessageRef? {
-        guard let folder = message.folderID ?? selection.folderID else { return nil }
-        return MessageRef(folderID: folder, serverID: message.serverID)
-    }
-
-    // MARK: - Refresh
-
-    /// Shows the local store immediately, then starts the scene's auto-refresh cadence.
-    /// The loop itself lives in `SyncScene`; this only reflects each outcome.
-    public func startAutoRefresh(every: Duration = .seconds(300)) {
-        guard autoRefreshTask == nil else { return }
-        loadCached()
-        autoRefreshTask = Task { [weak self] in
-            guard let self else { return }
-            let stream = await self.syncScene.startAutoRefresh(every: every)
-            for await outcome in stream {
-                self.apply(outcome)
-                if Task.isCancelled { break }
-            }
-            if !Task.isCancelled {
-                self.autoRefreshTask = nil
-            }
-        }
-    }
-
-    public func stopAutoRefresh() {
-        autoRefreshTask?.cancel()
-        autoRefreshTask = nil
-        Task { await self.syncScene.stopAutoRefresh() }
-    }
-
-    /// Manual refresh (toolbar). The sync result is reflected in `sync`; the lists are
-    /// re-read from the local store so a failure keeps whatever was on screen.
-    public func refresh() async {
-        sync.phase = .syncing
-        let outcome = await syncScene.refresh()
-        apply(outcome)
-    }
-
-    /// Refreshes the Sent Items collection only (REQ-0038). `apply` re-reads folders and
-    /// the visible list; switching to Sent after a first folder sync is handled by the
-    /// caller (`selectSent`).
-    public func refreshSent() async {
-        sync.phase = .syncing
-        let outcome = await syncScene.refreshSent()
-        apply(outcome)
-        if let id = sentFolderID, selection.folderID != id {
-            select(folderID: id)
-        }
-    }
-
-    /// Paints cached folders and messages without touching the network.
-    public func loadCached() {
-        try? reloadFolders()
-        try? reloadCurrentList(autoSelect: true)
-        refreshDwell()
-    }
-
-    private func apply(_ outcome: RefreshOutcome) {
-        do {
-            try reloadFolders()
-            try reloadCurrentList(autoSelect: true)
-        } catch {
-            sync.phase = .failed(ErrorText.text(for: error))
-            return
-        }
-        if outcome.report != nil {
-            sync.lastSyncedAt = outcome.at
-            sync.phase = .idle
-            // The status bar shows one problem at a time; a healthy sync retires the old one.
-            deletion.clearErrorText()
-            markReadErrorText = nil
-        } else if let error = outcome.error {
-            sync.phase = .failed(ErrorText.text(for: error))
-        } else {
-            sync.phase = .idle
-        }
-        refreshDwell()
-    }
-
     // MARK: - Selection
 
     public func select(folderID: String) {
@@ -346,49 +289,5 @@ public final class MailboxViewModel {
         refreshDwell()
         Task { await self.openSelected() }
     }
-
-    /// Foreground/background forwarding from the view. The view model owns the timer rule.
-    public func setApplicationActive(_ active: Bool) {
-        isApplicationActive = active
-        refreshDwell()
-    }
-
-    // MARK: - Search
-
-    /// Local FTS search; an empty query restores the selected folder's list. Search mode
-    /// never feeds the dwell timer, whether entering or staying in results.
-    public func search(_ query: String) async {
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        selection.searchQuery = trimmed
-        do {
-            try reloadCurrentList(autoSelect: trimmed.isEmpty)
-        } catch {
-            messages = []
-            sync.phase = .failed(ErrorText.text(for: error))
-        }
-        refreshDwell()
-    }
-
-    // MARK: - Dwell
-
-    func refreshDwell() {
-        guard let message = selectedMessage, let ref = ref(for: message) else {
-            dwell.cancel()
-            return
-        }
-        let inSearch = !selection.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        dwell.update(target: ref, isUnread: !message.isRead, isActive: isApplicationActive && !inSearch)
-    }
-
-    // MARK: - Local reads
-
-    /// Surfaces a local list reload failure from extensions in other files (the setter of
-    /// `sync` is private to this file).
-    func presentLocalListFailure(_ error: Error) {
-        sync.phase = .failed(ErrorText.text(for: error))
-    }
-
-
-
 
 }

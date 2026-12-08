@@ -2,7 +2,7 @@
 layer: design
 module: app
 status: active
-updated: 2026-11-25
+updated: 2026-12-08
 component: CMP-APP
 ---
 
@@ -655,3 +655,9 @@ component: CMP-APP
 - 修复：`RecipientSuggestionLayout` 新增 `nameCellGuard = 6`，姓名列宽 = `ceil(nameIntrinsic) + nameCellGuard`，再按 `available - gap - addressFloor` 夹取；`SuggestionRowView` 的 frame 分配不变。6pt 覆盖实测 cell 边距并留余量。候选数据、匹配、插入、面板宽高、行高、字号机制均不改。
 - 验证：生产 `RecipientTextField.swift` + `RecipientTextField+AppKit.swift` 离屏探针（`task-spaces/20261130-0015-name-cell-clip/evidence/NameCellProbe.swift`）：三字名 100%×252 `45 >= 42.7`、120%×252 `53 >= 50.44`、200/409/505 同档通过；15 字名 120%×505 `239 >= 236.18`；40 字名在窄面板按设计截断；邮箱保留 `@` 两侧。全量 486 tests / 83 suites、架构 4/4。
 - 定级：**P3**（单组件内部布局，无 public 契约/schema/依赖/热路径语义变化）。
+
+## 设计增量：密码 sheet 与状态栏入口（REQ-0045，2026-12-08，P2，已实现）
+
+- 新增 `CredentialRecoveryView`（480pt sheet）：服务器/账号/设备 ID 只读、密码输入、内联错误、「稍后」「更新并重试」；`MailboxView` 用 `.sheet` 呈现，dotenv 提示用 `.alert`。
+- 状态栏移到 `MailboxView+Status.swift`，认证失败时在错误行后追加「重新输入密码…」链接。
+- 文件拆分后 `MailboxView` 251 行、`+Status` 62、`CredentialRecoveryView` 64，均 ≤300；不新增 target/依赖。

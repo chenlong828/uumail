@@ -78,6 +78,19 @@ public struct AccountSetupScene: Sendable {
         }
     }
 
+    /// Re-authentication (REQ-0045): validate the candidate password and replace the
+    /// stored credentials **without** touching the account row, folder snapshot or sync
+    /// keys. Used when the server changed the password; a failure writes nothing.
+    public func refreshCredentials(_ input: AccountInput) async throws {
+        let configuration = try Self.configuration(from: input)
+        try await validate(input)
+        do {
+            try credentials.save(configuration)
+        } catch {
+            throw Self.classify(error)
+        }
+    }
+
     /// Runs the full setup and returns the ready account.
     public func connect(_ input: AccountInput) async throws -> ConnectedAccount {
         let configuration = try Self.configuration(from: input)

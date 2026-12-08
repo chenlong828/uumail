@@ -233,13 +233,39 @@ struct EASAdapterTests {
         #expect(delta.removedServerIDs == ["123"])
         #expect(delta.syncKey == "43")
 
+        // A write 401 is classified by one state-free probe (REQ-0045): a healthy probe
+        // means the device, not the password, is the problem.
         let unauthorized = StubTransport(responses: [
-            EASHTTPResponse(status: 401, headers: [:], body: Data())
+            EASHTTPResponse(status: 401, headers: [:], body: Data()),
+            EASHTTPResponse(status: 200, headers: [:], body: Data()),
         ])
         let rejected = EASAdapter(client: EASClient(configuration: configuration(), transport: unauthorized, policyKey: "1"))
         await #expect(throws: MailError.deviceNotRegistered) {
             _ = try await rejected.delete(collectionID: "13", serverID: "123", syncKey: "42")
         }
+        let probed = await unauthorized.recorded.map { request -> String in
+            URLComponents(url: request.url, resolvingAgainstBaseURL: false)?
+                .queryItems?.first { $0.name == "Cmd" }?.value ?? "OPTIONS"
+        }
+        #expect(probed == ["Sync", "OPTIONS"])
+    }
+
+    @Test("a write 401 whose probe is rejected maps to authFailed (REQ-0045)")
+    func write401WithRejectedProbeIsAuthFailure() async {
+        let stub = StubTransport(responses: [
+            EASHTTPResponse(status: 401, headers: [:], body: Data()),
+            EASHTTPResponse(status: 401, headers: [:], body: Data()),
+        ])
+        let adapter = EASAdapter(client: EASClient(configuration: configuration(), transport: stub, policyKey: "1"))
+
+        await #expect(throws: MailError.authFailed) {
+            _ = try await adapter.markRead(collectionID: "13", serverID: "123", syncKey: "42")
+        }
+        let commands = await stub.recorded.map { request -> String in
+            URLComponents(url: request.url, resolvingAgainstBaseURL: false)?
+                .queryItems?.first { $0.name == "Cmd" }?.value ?? "OPTIONS"
+        }
+        #expect(commands == ["Sync", "OPTIONS"])
     }
 
     @Test("write failures map to the domain catalog")

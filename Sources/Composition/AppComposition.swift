@@ -27,10 +27,18 @@ public final class AppComposition {
     /// Whether a saved account exists; the developer-export command is only meaningful then.
     public var hasConfiguration: Bool { configuration != nil }
 
-    private let store: MailStore
+    let store: MailStore
+    let credentials: any CredentialStore
     private(set) var configuration: ServerConfiguration?
-    private let gatewayFactory: GatewayFactory
-    private let notifier: any Notifier
+    let gatewayFactory: GatewayFactory
+    /// Builds gateways for credential validation: no runtime password box, so the
+    /// candidate configuration's own password is used (REQ-0045).
+    let setupGatewayFactory: GatewayFactory
+    let credentialBox: CredentialBox?
+    /// Whether the running configuration came from `~/.uumail.env`; the app never
+    /// rewrites that file, so a successful re-authentication reports it as stale.
+    let credentialsFromDotEnv: Bool
+    let notifier: any Notifier
     @ObservationIgnored private var pump: OutboxPump?
     @ObservationIgnored private var bootstrapTask: Task<Void, Never>?
     @ObservationIgnored private var bootstrapAttempted = false
@@ -46,6 +54,13 @@ public final class AppComposition {
         guard let store = try? MailStore(path: ConfigurationSource.databasePath(environment: environment)) else {
             return nil
         }
+        let box = configuration.map { CredentialBox(password: $0.password) }
+        let provider: (@Sendable () async -> String?)? = {
+            guard let box else { return nil }
+            return { await box.current() }
+        }()
+        let fromDotEnv = !ConfigurationSource.usesDebugConfiguration(environment)
+            && ConfigurationSource.dotEnvStore(environment: environment).load() != nil
         return AppComposition(
             store: store,
             // The DEBUG environment source must not write the login Keychain (spec §7).
@@ -55,8 +70,11 @@ public final class AppComposition {
                 credentials: credentials
             ),
             configuration: configuration,
-            gatewayFactory: { PlatformGateway.make($0) },
-            notifier: SystemNotifier()
+            gatewayFactory: { PlatformGateway.make($0, passwordProvider: provider) },
+            notifier: SystemNotifier(),
+            setupGatewayFactory: { PlatformGateway.make($0) },
+            credentialBox: box,
+            credentialsFromDotEnv: fromDotEnv
         )
     }
 
@@ -79,18 +97,25 @@ public final class AppComposition {
         credentials: any CredentialStore,
         configuration: ServerConfiguration?,
         gatewayFactory: @escaping GatewayFactory,
-        notifier: any Notifier
+        notifier: any Notifier,
+        setupGatewayFactory: GatewayFactory? = nil,
+        credentialBox: CredentialBox? = nil,
+        credentialsFromDotEnv: Bool = false
     ) {
         self.store = store
+        self.credentials = credentials
         self.configuration = configuration
         self.gatewayFactory = gatewayFactory
+        self.setupGatewayFactory = setupGatewayFactory ?? gatewayFactory
+        self.credentialBox = credentialBox
+        self.credentialsFromDotEnv = credentialsFromDotEnv
         self.notifier = notifier
         let makeScene: AccountSetupSceneFactory = { input in
             Self.makeSetupScene(
                 store: store,
                 credentials: credentials,
                 input: input,
-                gatewayFactory: gatewayFactory
+                gatewayFactory: setupGatewayFactory ?? gatewayFactory
             )
         }
         accountSetup = AccountSetupViewModel(makeScene: makeScene, configuration: configuration)
@@ -100,6 +125,12 @@ public final class AppComposition {
             attachMailbox(configuration: configuration, account: account)
             route = .mailbox
         }
+    }
+
+    /// The only setter for the running configuration; credential recovery lives in
+    /// `AppComposition+Credentials.swift` and cannot touch the private setter directly.
+    func adoptConfiguration(_ configuration: ServerConfiguration) {
+        self.configuration = configuration
     }
 
     // MARK: - Lifecycle
@@ -148,50 +179,15 @@ public final class AppComposition {
         return true
     }
 
-    /// Constructs one mailbox object graph. The pump is attached to the view model's
-    /// enqueue hook so a send is delivered without waiting for the next tick.
-    private func attachMailbox(configuration: ServerConfiguration, account: AccountID) {
-        // REQ-0039: adopt the explicit mailbox address (setup form / .env) over the old
-        // account@host derivation so outgoing From and Sent mirror use the real address.
-        if !configuration.email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-           let stored = try? store.account(account), stored.address != configuration.resolvedEmail {
-            try? store.updateAccountAddress(account, address: configuration.resolvedEmail)
-        }
-        let endpoints = gatewayFactory(configuration)
-        let gateway = endpoints.read
-        let engine = SyncEngine(
-            gateway: gateway, store: store, account: account,
-            writeGateway: endpoints.write, draftStore: store
-        )
-        let outbox = Outbox(store: store, gateway: gateway, clock: SystemMailClock())
-        let pump = OutboxPump(outbox: outbox, account: account)
-        mailbox = MailboxViewModel(
-            read: ReadScene(
-                store: store,
-                account: account,
-                gateway: gateway,
-                files: FileAttachmentFiles(directory: AppPaths.attachmentsDirectory),
-                writeEngine: engine
-            ),
-            sync: SyncScene(engine: engine, notifier: notifier, clock: SystemMailClock()),
-            compose: ComposeScene(store: store, outbox: outbox),
-            account: account,
-            onEnqueued: { pump.signal() }
-        )
-        calendar = CalendarViewModel(calendar: CalendarScene(store: store, account: account))
+    /// Installs a freshly built mailbox graph. The credential-recovery extension builds
+    /// it; these setters stay private to this file.
+    func adoptMailbox(
+        _ mailbox: MailboxViewModel,
+        calendar: CalendarViewModel,
+        pump: OutboxPump
+    ) {
+        self.mailbox = mailbox
+        self.calendar = calendar
         self.pump = pump
-    }
-
-    private nonisolated static func makeSetupScene(
-        store: MailStore,
-        credentials: any CredentialStore,
-        input: AccountInput,
-        gatewayFactory: GatewayFactory
-    ) -> AccountSetupScene {
-        AccountSetupScene(
-            gateway: gatewayFactory(ConfigurationSource.serverConfiguration(from: input)).read,
-            store: store,
-            credentials: credentials
-        )
     }
 }

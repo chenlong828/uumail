@@ -223,6 +223,26 @@ public struct ComposeScene: Sendable {
         }
     }
 
+    /// Puts back every message the gateway rejected for bad credentials (REQ-0045), so a
+    /// successful re-authentication resends them once. Other permanent failures and
+    /// retryable rows are left alone: their cause is not the password.
+    @discardableResult
+    public func retryCredentialFailures(account: AccountID) async -> Int {
+        guard let items = try? await outbox.pending(account: account) else { return 0 }
+        let authCode = String(describing: MailError.authFailed)
+        var retried = 0
+        for item in items
+        where item.state == OutboundState.failedPermanent.rawValue && item.lastError == authCode {
+            do {
+                try await outbox.retry(OutboxID(item.id), account: account)
+                retried += 1
+            } catch {
+                continue
+            }
+        }
+        return retried
+    }
+
     public func cancel(_ id: OutboxID, account: AccountID) async throws {
         do {
             try await outbox.cancel(id, account: account)

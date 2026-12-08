@@ -48,3 +48,25 @@ public struct Selection: Equatable, Sendable {
         self.searchQuery = searchQuery
     }
 }
+
+/// Read-only account facts shown by the re-authentication prompt (REQ-0045). Only the
+/// password is editable, so the prompt takes these from the live configuration.
+public struct CredentialIdentity: Equatable, Sendable {
+    public var host: String
+    public var account: String
+    public var deviceID: String
+
+    public init(host: String, account: String, deviceID: String) {
+        self.host = host
+        self.account = account
+        self.deviceID = deviceID
+    }
+}
+
+/// Result of submitting a new password to the composition root (REQ-0045).
+public enum ReauthOutcome: Equatable, Sendable {
+    /// The new password was verified and stored. `dotenvStaleNotice` is set when the
+    /// running configuration came from `~/.uumail.env`, which the app never rewrites.
+    case success(dotenvStaleNotice: Bool)
+    case failure(MailError)
+}
