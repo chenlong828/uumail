@@ -30,7 +30,7 @@ struct CalendarMailListView: View {
                             )
                             .overlay {
                                 MessageRowClick(
-                                    onSelect: { model.select(item.occurrence) },
+                                    onSelect: { _ in model.select(item.occurrence) },
                                     onOpen: { CalendarReader.open(item.occurrence, model: model) }
                                 )
                             }

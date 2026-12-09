@@ -32,9 +32,14 @@ extension MailboxView {
                 }
             }
             Spacer()
-            Text("\(viewModel.visibleMessages.count) 封")
-                // 225% truncates the status text; the count must stay visible.
-                .layoutPriority(1)
+            if viewModel.selectedListKeys.count > 1 {
+                Text("已选 \(viewModel.selectedListKeys.count) 封 / \(viewModel.visibleMessages.count) 封")
+                    .layoutPriority(1)
+            } else {
+                Text("\(viewModel.visibleMessages.count) 封")
+                    // 225% truncates the status text; the count must stay visible.
+                    .layoutPriority(1)
+            }
         }
         .scaledFont(.caption)
         .foregroundStyle(.secondary)

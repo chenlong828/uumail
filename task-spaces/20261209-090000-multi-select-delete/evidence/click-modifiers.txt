@@ -1,0 +1,8 @@
+PASS  plain: none
+PASS  command: command
+PASS  shift: shift
+PASS  command+shift: command+shift
+PASS  option: none
+PASS  control: none
+PASS  double-click: singles=0 doubles=1
+RESULT PASS

@@ -1,6 +1,26 @@
 import AppKit
 import SwiftUI
 
+/// Modifier keys captured on a single click (REQ-0046). Mail rows translate this into
+/// replace / ⌘-toggle / ⇧-range selection; calendar blocks ignore it.
+struct ClickModifiers: OptionSet, Sendable {
+    let rawValue: Int
+
+    static let command = ClickModifiers(rawValue: 1 << 0)
+    static let shift = ClickModifiers(rawValue: 1 << 1)
+
+    init(rawValue: Int) {
+        self.rawValue = rawValue
+    }
+
+    init(eventFlags: NSEvent.ModifierFlags) {
+        var value: ClickModifiers = []
+        if eventFlags.contains(.command) { value.insert(.command) }
+        if eventFlags.contains(.shift) { value.insert(.shift) }
+        self = value
+    }
+}
+
 /// Calendar blocks need "single click selects, double click opens". SwiftUI's tap gestures
 /// do not give that: `Button` swallows the single tap, and attaching count:1 + count:2 makes
 /// a double click fire both. A tiny AppKit view reads `NSEvent.clickCount` instead.
@@ -18,7 +38,7 @@ final class ClickCatcherView: NSView {
     /// default so a double click does not flash the selection first.
     var singleClickDelay: TimeInterval = ClickCatcherView.singleClickDelay
 
-    var onSingleClick: (() -> Void)?
+    var onSingleClick: ((ClickModifiers) -> Void)?
     var onDoubleClick: (() -> Void)?
 
     private var pendingSingleClick: DispatchWorkItem?
@@ -28,16 +48,17 @@ final class ClickCatcherView: NSView {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     override func mouseDown(with event: NSEvent) {
+        let modifiers = ClickModifiers(eventFlags: event.modifierFlags)
         switch event.clickCount {
         case 1:
             pendingSingleClick?.cancel()
             if singleClickDelay > 0 {
-                let work = DispatchWorkItem { [weak self] in self?.onSingleClick?() }
+                let work = DispatchWorkItem { [weak self] in self?.onSingleClick?(modifiers) }
                 pendingSingleClick = work
                 DispatchQueue.main.asyncAfter(deadline: .now() + singleClickDelay, execute: work)
             } else {
                 pendingSingleClick = nil
-                onSingleClick?()
+                onSingleClick?(modifiers)
             }
         case 2:
             pendingSingleClick?.cancel()
@@ -59,7 +80,7 @@ final class ClickCatcherView: NSView {
 
 struct ClickCatcher: NSViewRepresentable {
     var singleClickDelay: TimeInterval = ClickCatcherView.singleClickDelay
-    var onSingleClick: () -> Void = {}
+    var onSingleClick: (ClickModifiers) -> Void = { _ in }
     var onDoubleClick: () -> Void = {}
 
     func makeNSView(context: Context) -> ClickCatcherView {

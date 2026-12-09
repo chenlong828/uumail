@@ -178,14 +178,13 @@ struct MailboxView: View {
         section == .sent ? "发件箱" : "收件箱"
     }
 
-    private var messageSelection: Binding<String?> {
+    private var messageSelection: Binding<Set<String>> {
         Binding(
-            get: { viewModel.selectedListKey },
-            set: { listKey in
-                if let listKey {
-                    clickSelectionKey = listKey
-                    viewModel.select(listKey: listKey)
-                }
+            get: { viewModel.selectedListKeys },
+            set: { keys in
+                // Native List path (keyboard/accessibility). Mouse clicks are handled by
+                // the row overlay below, which also carries ⌘/⇧.
+                viewModel.setSelection(keys)
                 attachmentActions.syncSelection()
             }
         )
@@ -193,22 +192,7 @@ struct MailboxView: View {
 
     private var messageList: some View {
         ScrollViewReader { proxy in
-        List(selection: messageSelection) {
-            ForEach(viewModel.visibleMessages, id: \.listKey) { message in
-                MessageRowView(message: message)
-                    .tag(message.listKey)
-                    .id(message.listKey)
-                    .overlay {
-                        MessageRowClick(
-                            onSelect: {
-                                messageSelection.wrappedValue = message.listKey
-                                messageListFocused = true
-                            },
-                            onOpen: { openReader(message) }
-                        )
-                    }
-            }
-        }
+        messageRows
         .focusable()
         .focused($messageListFocused)
         .onDeleteCommand {
@@ -245,6 +229,32 @@ struct MailboxView: View {
             guard let key, key != clickSelectionKey else { return }
             withAnimation { proxy.scrollTo(key, anchor: .center) }
         }
+        }
+    }
+
+    private var messageRows: some View {
+        List(selection: messageSelection) {
+            ForEach(viewModel.visibleMessages, id: \.listKey) { message in
+                MessageRowView(message: message)
+                    .tag(message.listKey)
+                    .id(message.listKey)
+                    .overlay {
+                        MessageRowClick(
+                            onSelect: { modifiers in
+                                clickSelectionKey = message.listKey
+                                messageListFocused = true
+                                if modifiers.contains(.shift) {
+                                    viewModel.extendSelection(to: message.listKey)
+                                } else if modifiers.contains(.command) {
+                                    viewModel.toggleSelection(listKey: message.listKey)
+                                } else {
+                                    viewModel.select(listKey: message.listKey)
+                                }
+                            },
+                            onOpen: { openReader(message) }
+                        )
+                    }
+            }
         }
     }
 

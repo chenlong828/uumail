@@ -26,7 +26,7 @@ struct CalendarChipView: View {
                             .stroke(Color.accentColor, lineWidth: 1.5)
                     }
                 }
-            ClickCatcher(onSingleClick: onSelect, onDoubleClick: onOpen)
+            ClickCatcher(onSingleClick: { _ in onSelect() }, onDoubleClick: onOpen)
         }
     }
 }
@@ -69,7 +69,7 @@ struct CalendarWeekBlockView: View {
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 4))
-            ClickCatcher(onSingleClick: onSelect, onDoubleClick: onOpen)
+            ClickCatcher(onSingleClick: { _ in onSelect() }, onDoubleClick: onOpen)
         }
         .offset(
             x: CGFloat(block.lane) * width + 2,
