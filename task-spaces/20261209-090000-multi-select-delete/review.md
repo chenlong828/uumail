@@ -26,7 +26,7 @@ updated: 2026-12-09
 
 ### Verified sound（已查）
 
-- `SCN-0009` 单封删除 9 例全绿：隐藏/推进/失败恢复/搜索/跨文件夹/慢正文/not-found/连按去重。
+- `SCN-0009` 单封删除 16 例全绿：隐藏/推进/失败恢复/搜索/跨文件夹/慢正文/not-found/连按去重。
 - `selectedListKey` 仍是唯一主选中；阅读区/工具栏/附件/dwell 的输入面未扩成「作用于全部选中」。
 - 列表身份继续用 `(folderID, serverID)` 复合键；跨文件夹搜索结果多选删除按各自 folder 提交（`multiDeleteAcrossFoldersUsesEachFolder`）。
 - 单飞、同步返回时的隐藏集优先、切文件夹不跨列表恢复均有用例。
