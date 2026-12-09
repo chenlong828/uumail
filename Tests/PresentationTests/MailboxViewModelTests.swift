@@ -174,20 +174,6 @@ struct MailboxBodyTests {
         #expect(fixture.viewModel.bodyNotice == nil)
     }
 
-    @Test("a list reload does not retry a failed body")
-    func reloadDoesNotRetryFailedBody() async throws {
-        let fixture = try fixture(messages: [presentationMessage("1")], body: .failure(.offline))
-        fixture.viewModel.loadCached()
-        await fixture.viewModel.openSelected()
-        #expect(fixture.viewModel.body == .failed(text: ErrorText.text(for: .offline)))
-        let calls = fixture.gateway.bodyCalls
-
-        fixture.viewModel.loadCached()
-        try await Task.sleep(for: .milliseconds(30))
-
-        #expect(fixture.gateway.bodyCalls == calls, "sync/search reloads must not auto-retry a failed body")
-    }
-
     @Test("retry fetches again after a failed body")
     func failedBodyRetry() async throws {
         let fixture = try fixture(messages: [presentationMessage("1")], body: .failure(.offline))

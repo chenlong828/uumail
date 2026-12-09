@@ -158,6 +158,27 @@ struct MailboxMultiSelectTests {
         #expect(fixture.viewModel.body == .none)
     }
 
+    @Test("a list reload does not retry a failed body")
+    func reloadDoesNotRetryFailedBody() async throws {
+        let gateway = PresentationFakeGateway(
+            folders: FolderListing(folders: [presentationInbox], syncKey: "7"),
+            body: .failure(.offline)
+        )
+        let fixture = try makeMailboxFixture(
+            gateway: gateway,
+            messages: ["13": [presentationMessage("1")]]
+        )
+        fixture.viewModel.loadCached()
+        await fixture.viewModel.openSelected()
+        #expect(fixture.viewModel.body == .failed(text: ErrorText.text(for: .offline)))
+        let calls = gateway.bodyCalls
+
+        fixture.viewModel.loadCached()
+        try await Task.sleep(for: .milliseconds(30))
+
+        #expect(gateway.bodyCalls == calls, "sync/search reloads must not auto-retry a failed body")
+    }
+
     @Test("T-SCN-0033-02: multi delete hides the batch, deletes in list order and advances")
     func multiDeleteDeletesInListOrderAndAdvances() async throws {
         let gate = WriteGate()
