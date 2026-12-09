@@ -30,7 +30,7 @@ Q1–Q7 的拍板结论见 `history/decisions/2026-11-24-risk-review-decisions.m
 
 | ID | 风险 | 现状 | 影响 | 处置/拍板 | 落点 |
 |---|---|---|---|---|---|
-| R62 | 浮窗要按「文件夹 + serverID」取不在当前列表页的邮件，`ReadScene` 只有按文件夹取页 | 读契约已按 P1 确认（D12）；`MailStore`/`ReadScene` 新查询已在写 | 若实现期在视图层过滤，跨组件契约被绕过；更早邮件打不开 | `T-1124-17`/`T-1124-18` 落 `message(account:folder:serverID:)` 与 `messages(folderID:since:)`；不改 schema | `CMP-STORE`/`CMP-SCN-READ` 增量、`roadmap.md` §W-M3-17 |
+| R62 | 浮窗要按「文件夹 + serverID」取不在当前列表页的邮件，`ReadScene` 只有按文件夹取页 | 读契约已按 P1 确认（D12）；`MailStore`/`ReadScene` 新查询已在写 | 若实现期在视图层过滤，跨组件契约被绕过；更早邮件打不开 | `T-1124-17`/`T-1124-18` 落 `message(account:folder:serverID:)` 与 `messages(folderID:since:)`；不改 schema | `CMP-STORE`/`CMP-SCN-READ` 增量、`history/works/2026-12-09-roadmap-task-tables/task-tables.md` §W-M3-17 |
 | R64 | 浮窗就地撰写与主窗口撰写 sheet 各持一个 `ComposeViewModel`，可能两份草稿/引文错位/关窗丢稿 | 设计已定：撰写态禁替换、关闭走「放弃这封邮件？」、种子只从本窗取 | 用户丢草稿或发出不完整回复 | `T-SCN-0025-04` 反例钉住「取消/确认都不入队」 | `CMP-PRES` 增量、`SCN-0025` |
 | R65 | 更早邀请正文未缓存时浮窗先占位再补拉；浮窗无远程图片开关，补拉失败只有占位 | 设计已定占位文案与可点重试 | 用户以为浮窗坏了 | `SCN-0024` 失败路径覆盖「来源邮件已删/未缓存」 | `CMP-APP` 增量、`SCN-0024` |
 | R66 | 浮窗阅读态默认放行远程资源（D6），追踪像素可得知打开时间与 IP；同封在浮窗有图、主窗口仍是占位 | **确认维持默认显示**（D3） | 隐私泄露；两窗口表现不一致为已知代价 | 放行只限浮窗阅读态；顶部静态提示；主窗口与撰写编辑器仍阻止；不扩 ATS；被否决才回退并重开 D6 | `history/decisions/2026-11-24-floating-reader-window.md` D6、`SCN-0025` |
