@@ -53,8 +53,8 @@ extension AppComposition {
         // REQ-0039: adopt the explicit mailbox address (setup form / .env) over the old
         // account@host derivation so outgoing From and Sent mirror use the real address.
         if !configuration.email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-           let stored = try? store.account(account), stored.address != configuration.resolvedEmail {
-            try? store.updateAccountAddress(account, address: configuration.resolvedEmail)
+           let stored = try? store.accountStore.account(account), stored.address != configuration.resolvedEmail {
+            try? store.accountStore.updateAccountAddress(account, address: configuration.resolvedEmail)
         }
         let endpoints = gatewayFactory(configuration)
         let gateway = endpoints.read

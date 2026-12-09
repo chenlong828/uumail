@@ -89,10 +89,10 @@ final class DraftWriteStub: MailWriteGateway, @unchecked Sendable {
 struct DraftSyncTests {
     private func fixture() throws -> (store: MailStore, account: AccountID) {
         let store = try MailStore.inMemory()
-        let account = try store.createAccount(
+        let account = try store.accountStore.createAccount(
             NewAccount(displayName: "jdoe", address: "jdoe@corp.test", host: "mail.corp.test")
         )
-        try store.applyFolderSnapshot(account: account, folders: [
+        try store.folderStore.applyFolderSnapshot(account: account, folders: [
             Folder(serverID: "4", parentID: "0", displayName: "草稿", type: 3),
             Folder(serverID: "13", parentID: "0", displayName: "收件箱", type: 2),
         ], syncKey: "F1")

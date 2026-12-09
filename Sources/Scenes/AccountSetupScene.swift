@@ -108,18 +108,18 @@ public struct AccountSetupScene: Sendable {
         let accountID: AccountID
         let created: Bool
         do {
-            if let existing = try store.accounts().first {
+            if let existing = try store.accountStore.accounts().first {
                 accountID = existing
                 created = false
                 // Adopt an explicit address (REQ-0039) so the From header and Sent mirror
                 // use the real mailbox. An empty field must not overwrite a custom stored
                 // address with the account@host fallback.
                 if !input.email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                   let stored = try store.account(existing), stored.address != address {
-                    try store.updateAccountAddress(existing, address: address)
+                   let stored = try store.accountStore.account(existing), stored.address != address {
+                    try store.accountStore.updateAccountAddress(existing, address: address)
                 }
             } else {
-                accountID = try store.createAccount(
+                accountID = try store.accountStore.createAccount(
                     NewAccount(
                         displayName: configuration.displayName,
                         address: address,
@@ -134,16 +134,16 @@ public struct AccountSetupScene: Sendable {
 
         do {
             let listing = try await gateway.fetchFolders(syncKey: "0")
-            try store.applyFolderSnapshot(
+            try store.folderStore.applyFolderSnapshot(
                 account: accountID,
                 folders: listing.folders,
                 syncKey: listing.syncKey
             )
-            let folders = try store.folders(account: accountID)
-            try store.markAccountReady(accountID)
+            let folders = try store.folderStore.folders(account: accountID)
+            try store.accountStore.markAccountReady(accountID)
             // Credentials are the last write: everything before this point can still roll
             // back without leaving a Keychain entry behind.
-            let stored = try store.account(accountID)
+            let stored = try store.accountStore.account(accountID)
             try credentials.save(configuration)
 
             let explicitEmail = !input.email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -159,7 +159,7 @@ public struct AccountSetupScene: Sendable {
             // mail and belongs to a previous, working setup.
             if created {
                 do {
-                    try store.discardAccount(accountID)
+                    try store.accountStore.discardAccount(accountID)
                 } catch {
                     throw MailError.storage(reason: "rollback failed: \(error)")
                 }

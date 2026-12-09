@@ -125,7 +125,7 @@ graph TD
 | `HTMLSupport` | L1 工具 | `MailDomain` | `Sources/HTMLSupport/{HTMLText,InlineImageHTML}.swift`（2026-11-24 从 `Scenes` 析出，CMP-HTML） |
 | `MeetingDomain` | L1 值域 | Foundation | `Sources/MeetingDomain/Meeting.swift`（2026-11-24 从 `MailDomain` 析出，CMP-MEETING-DOMAIN） |
 | `SyncContract` | L1 契约 | `MailDomain`、`MeetingDomain` | `Sources/SyncContract/SyncContract.swift`（`MessageDelta` 与同步端口，CMP-SYNC-CONTRACT） |
-| `MailStore` | L1a | `MailDomain`、GRDB | `Sources/MailStore/MailStore.swift#MailStore`、`OutboxStore.swift#OutboxStore`（outbox 表读写）、`MeetingStore+{Read,Write}.swift`（meetings 表读写，CMP-MEETING-STORE） |
+| `MailStore` | L1a | `MailDomain`、GRDB | `Sources/MailStore/MailStore.swift#MailStore`、`OutboxStore.swift#OutboxStore`（outbox 表）、`MeetingStore+{Read,Write}.swift`（meetings 表，CMP-MEETING-STORE）、`AccountStore.swift#AccountStore`/`FolderStore.swift#FolderStore`（账号与文件夹，CMP-ACCOUNT-STORE）、`MailStore+Maintenance.swift`（空间回收） |
 | `SyncEngine` | L1b | `MailDomain` | `Sources/SyncEngine/SyncEngine.swift#SyncEngine` |
 | `Outbox` | L1b | `MailDomain`、`MailStore` | `Sources/Outbox/Outbox.swift#Outbox`、`MimeBuilder.swift#MimeBuilder` |
 | `EASClient` | L0 | Foundation | `Sources/EASClient/EASClient.swift#EASClient`、`WBXML.swift#WBXML`（CMP-WBXML） |
@@ -165,6 +165,7 @@ graph TD
 | `CMP-SCN-COMPOSE` | `design/components/CMP-SCN-COMPOSE/spec.md` | L2 场景 |
 | `CMP-OUTBOX-STORE` | `design/components/CMP-OUTBOX-STORE/spec.md` | L1a 数据（outbox 表） |
 | `CMP-MEETING-STORE` | `design/components/CMP-MEETING-STORE/spec.md` | L1a 数据（meetings 表） |
+| `CMP-ACCOUNT-STORE` | `design/components/CMP-ACCOUNT-STORE/spec.md` | L1a 数据（accounts/device_profiles/folders 表） |
 | `CMP-MEETING-DOMAIN` | `design/components/CMP-MEETING-DOMAIN/spec.md` | L1 值域（会议） |
 | `CMP-SYNC-CONTRACT` | `design/components/CMP-SYNC-CONTRACT/spec.md` | L1 契约（同步批次） |
 | `CMP-SCN-CALENDAR` | `design/components/CMP-SCN-CALENDAR/spec.md` | L2 场景 |
@@ -343,8 +344,7 @@ public actor Outbox {
 
 | 实体 | 唯一写入口 | 写契约 | 读方 | 一致性 |
 |---|---|---|---|---|
-| accounts | `MailStore` | `createAccount/markAccountReady/discardAccount` | `AccountSetupScene`、`Composition` | 强 |
-| folders | `MailStore` | `applyFolderSnapshot` | `ReadScene`、`SyncEngine` | 强 |
+| accounts / device_profiles / folders | `CMP-ACCOUNT-STORE`（2026-12-09 起） | `createAccount/markAccountReady/discardAccount`、`applyFolderSnapshot` | `AccountSetupScene`、`Composition`、`ReadScene`、`SyncEngine` | 强 |
 | messages | `MailStore` | `applySyncBatch`；`markRead/commitMarkRead/commitDelete`（T-1114-10 设计，2026-11-14 已实现） | `ReadScene`、`SyncScene` | 强 |
 | message_bodies | `MailStore` | `applyBody`（经 `ReadScene`） | `ReadScene` | 强 |
 | attachments | `MailStore` | `markAttachmentCached` + `applySyncBatch` | `ReadScene` | 强 |
@@ -447,7 +447,7 @@ CommandLineComposition（127 行）
 - **仍只能人工评审的（脚本刻意不查）**：契约语义与不变量、冷热路径设计与资源隔离、事务边界、删除测试、命名可读性、以及「这段改动是否属于本任务」。这些写进工序的 `review.md` 四档裁决，不给机器判定。
 - 存量基线：`Scripts/swiftlint-baseline.json`（46 条）与 `Scripts/project-baseline.json`（31 个键），按实测值只降不升；新增问题不得进基线，校准必须带实测数据。
 - 退出码：`0` 通过、`1` 有违规、`2` 工具或输入不可信（不许当 PASS）。`check-all.sh` 默认只看本次改动（约 3 秒），`--full` 全仓，`--gate` 让 WARN 也阻塞，`--build` 才跑编译。
-- 当前存量债务（进基线，待还）：`CMP-STORE` 1083/1000、`CMP-DOMAIN` 835/800、`CMP-SYNC` 595/400、`CMP-OUTBOX-STORE` 535/400、`DotEnvCredentialStore` 133/120；规格页快照已于同日按实测刷新。
+- 当前存量债务（进基线，待还）：`CMP-DOMAIN` 835/800、`CMP-SYNC` 595/400、`CMP-OUTBOX-STORE` 535/400、`DotEnvCredentialStore` 133/120、`CMP-HTML` 439/420（2026-12-09 实测，未收口）；`CMP-STORE` 已于 2026-12-09 随 `W-REFACTOR-02` 回到 996/1000，出清。
 
 ## 8. 决策记录
 
@@ -546,3 +546,9 @@ D10 的决策记录：`history/decisions/2026-11-13-fetched-body-contract.md`。
 - **2026-11-24 P1 已确认（日历视图与会议卡，REQ-0029/REQ-0030）**：新增场景组件 `CMP-SCN-CALENDAR`（仍住 `Scenes` target，不新增 target）；`MailDomain` 新增 public `MeetingInvite`/`RecurrenceRule`/`MeetingOccurrence`/`MeetingTimeZone`/`MeetingMessageType`/`Weekday` 与 `Message.meeting`（平台级扇入契约，additive）；`MailStore` 新增 schema **v12** `meetings` 表与写路径（`applySyncBatch` 同事务，按 `UID` upsert、取消删除），「单写入口」不变；`CMP-PRES` 新增 public `CalendarViewModel` 与展示类型；`CMP-APP` 新增日历页/会议卡与 `.ics` 导出（不引入 EventKit、不申请日历权限）；业务功能树新增领域 `calendar`。**前置拆分（同日确认）**：outbox 表物理读写拆到新组件 `CMP-OUTBOX-STORE`（同一 SQLite、同一 `DatabaseQueue`，`MailStore` 约 1024→814 行，预算保持 1000、不再上调），账号/文件夹拆分另立 `W-REFACTOR-02`；同时把 SQLite 切到 **WAL**（`Configuration.journalMode = .wal`，仍单队列）。范围取舍（不回填历史邀请、固定偏移、例外合并、网关退化）见 `history/decisions/2026-11-24-calendar-view-scope.md` 的确认记录。
 - **2026-11-14 R16 真机与写响应修订**：写命令被接受并返回新 key；写响应携带整页 delta + `Collection/MoreAvailable`，改为与 key 同事务提交（不再拒绝）；not-found 为成功 no-op；删除进入「已删除邮件」。前台信号实测后由 `scenePhase` 改为 `NSApplication` 通知。
 - 后续契约变更走新决策记录（`history/decisions/`），并同步改对应组件规格与 pinning test。
+
+### 8.5 本地库空间回收与账号/文件夹存储拆分（2026-12-09）
+
+- `W-REFACTOR-02` 落地：`accounts`/`device_profiles`/`folders` 的物理读写拆到 `CMP-ACCOUNT-STORE`（同 `MailStore` target、同一 `DatabaseQueue`，不新增 target/依赖），`MailStore` 删除账号/文件夹门面、调用方改持 `store.accountStore`/`store.folderStore`；`sync_state` 仍归 `CMP-STORE`，文件夹游标在 `FolderStore.applyFolderSnapshot` 的同一事务里由 `MailStore.upsertSyncKey` 写入。拆分把 `CMP-STORE` 从 1 083 行降到 996 行，`U-02` 出清。
+- `REQ-0047` 落地：`resetCollection` 在同一事务内先删该文件夹的 `messages_fts` 行再删消息行；`MailStore.init` 迁移后执行 `runStorageMaintenance`（孤儿 FTS/附件/正文清理 + FTS `optimize`，空闲页超 4 MB 时 `VACUUM`），失败不阻止打开库。实测本机库 69.34 MB → 8.26 MB（新构建首次打开自动清理，孤儿索引 4 581 条清零；空闲页 3.9 MB 未及 4 MB 阈值未 VACUUM），再手工 `VACUUM` 到 4.76 MB，`integrity_check = ok`。
+- 依据与实测见 `task-spaces/20261209-1510-storage-leak/design.md`；组件边界见 `CMP-ACCOUNT-STORE/spec.md` 与 `CMP-STORE/spec.md` 的设计增量节。

@@ -37,8 +37,8 @@ public struct ComposeScene: Sendable {
     /// Test seam for the same aggregation with small bounds. Behaviour is identical.
     func recipientDirectory(account: AccountID, folderLimit: Int, totalLimit: Int) -> ContactDirectory {
         do {
-            let ownAddress = try store.account(account)?.address
-            let folders = try store.folders(account: account)
+            let ownAddress = try store.accountStore.account(account)?.address
+            let folders = try store.folderStore.folders(account: account)
             var envelopes: [ContactEnvelope] = []
             var total = 0
 
@@ -105,7 +105,7 @@ public struct ComposeScene: Sendable {
         let reply = replySeed(to: message, bodyHTML: bodyHTML, quotedHeader: quotedHeader)
         let ownAddress: String?
         do {
-            ownAddress = try store.account(account)?.address
+            ownAddress = try store.accountStore.account(account)?.address
         } catch {
             ownAddress = nil
         }

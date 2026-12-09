@@ -141,7 +141,7 @@ func makeAssemblyConfiguration() -> ServerConfiguration {
 func makeAssemblyStore(withAccountRow: Bool = false) throws -> MailStore {
     let store = try MailStore.inMemory()
     if withAccountRow {
-        _ = try store.createAccount(
+        _ = try store.accountStore.createAccount(
             NewAccount(displayName: "J Doe", address: "jdoe@mail.corp.test", host: "mail.corp.test")
         )
     }

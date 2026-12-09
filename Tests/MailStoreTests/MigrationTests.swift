@@ -30,8 +30,8 @@ struct MigrationTests {
         let account = AccountID("account-1")
 
         // Old rows stay readable after the upgrade.
-        #expect(try store.accounts() == [account])
-        #expect(try store.account(account)?.address == "jdoe@corp.test")
+        #expect(try store.accountStore.accounts() == [account])
+        #expect(try store.accountStore.account(account)?.address == "jdoe@corp.test")
         let item = try #require(try store.outbox.outboxItem(account: account, id: OutboxID("outbox-1")))
         #expect(item.state == "failed_retryable")
         #expect(item.to == "a@b.c")

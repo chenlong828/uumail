@@ -62,7 +62,7 @@ final class TestClock: MailClock, @unchecked Sendable {
 /// can prove `Outbox` reads both from the store instead of deriving one from the other.
 func seededStore() throws -> (MailStore, AccountID) {
     let store = try MailStore.inMemory()
-    let id = try store.createAccount(
+    let id = try store.accountStore.createAccount(
         NewAccount(displayName: "jdoe", address: "jdoe@corp.test", host: "mail.corp.test")
     )
     return (store, id)

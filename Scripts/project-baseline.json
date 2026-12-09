@@ -4,7 +4,7 @@
     "U-02": {
       "U-02|CMP-DOMAIN": 835,
       "U-02|CMP-OUTBOX-STORE": 535,
-      "U-02|CMP-STORE": 1083,
+      "U-02|CMP-STORE": 996,
       "U-02|CMP-SYNC": 595,
       "U-02|Sources/Composition/Platform/DotEnvCredentialStore.swift": 133
     },

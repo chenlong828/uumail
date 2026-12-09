@@ -121,7 +121,7 @@ public final class AppComposition {
         accountSetup = AccountSetupViewModel(makeScene: makeScene, configuration: configuration)
         route = .accountSetup
 
-        if let configuration, let account = (try? store.accounts())?.first {
+        if let configuration, let account = (try? store.accountStore.accounts())?.first {
             attachMailbox(configuration: configuration, account: account)
             route = .mailbox
         }

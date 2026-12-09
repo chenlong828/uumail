@@ -67,11 +67,11 @@ public struct CommandLineComposition {
         let gateway = endpoints.read
 
         let account: AccountID
-        if let existing = try store.accounts().first {
+        if let existing = try store.accountStore.accounts().first {
             account = existing
             if !configuration.email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-               let stored = try store.account(existing), stored.address != configuration.resolvedEmail {
-                try store.updateAccountAddress(existing, address: configuration.resolvedEmail)
+               let stored = try store.accountStore.account(existing), stored.address != configuration.resolvedEmail {
+                try store.accountStore.updateAccountAddress(existing, address: configuration.resolvedEmail)
             }
         } else {
             let setup = AccountSetupScene(

@@ -18,7 +18,7 @@ Q1–Q7 的拍板结论见 `history/decisions/2026-11-24-risk-review-decisions.m
 | ID | 风险 | 拍板结论 | 后果与顺序 | 落点 |
 |---|---|---|---|---|
 | R21 | 普通同步遇到只带 `Read` 的 partial `Change`，会用空值覆盖 `subject`/`sender`/`received_raw` | **立即修**（D2）：三字段补 `COALESCE` + L1「只带 Read 的 Change 不清空信封」 | 先于 W-M3-17 实现；`MailStore.swift#applyDelta` 与 `MailStoreTests` 小改，不新增 schema | `MailStore.swift#applyDelta`、`MailStoreTests` |
-| R45 | `CMP-STORE` 实测 **1225/1000**（2026-11-24 16:45，含新 `MailStore+Lookup.swift` 73；拆分前仍在长），`MailStore+Meetings.swift` 273 行（设计承诺 ≤120） | **先立 P1 拆分，不上调预算**（D1）：先拆 meetings，账号/文件夹另立 `W-REFACTOR-02` **已关闭（2026-11-24）**：`CMP-STORE` 现 **952/1000**，`meetings` 读写析出到 `CMP-MEETING-STORE`（287 行）。| 拆分后再开 W-M3-17；并行会话的「约 814/924」估算作废，拆分后重测；规格预算节要同步 拆分记录见 `plan/roadmap.md` §W-REFACTOR-03。| `CMP-STORE/spec.md` 预算节、`roadmap.md` §W-REFACTOR-02 |
+| R45 | `CMP-STORE` 实测 **1225/1000**（2026-11-24 16:45，含新 `MailStore+Lookup.swift` 73；拆分前仍在长），`MailStore+Meetings.swift` 273 行（设计承诺 ≤120） | **先立 P1 拆分，不上调预算**（D1）：meetings 于 2026-11-24 析出到 `CMP-MEETING-STORE`；账号/文件夹于 2026-12-09 由 `W-REFACTOR-02` 析出到 `CMP-ACCOUNT-STORE`，`CMP-STORE` 现 **996/1000**、`U-02` 出清（草稿读写并入后曾涨到 1083）。| 关闭；后续改动仍需守预算，超标先拆组件。| `CMP-STORE/spec.md` 预算节、`CMP-ACCOUNT-STORE/spec.md`、`roadmap.md` §W-REFACTOR-02 |
 | R70 | `CMP-PRES` `MailboxViewModel.swift` **424** 行（2026-11-24 16:45，新增 Reader 文件后主文件仍涨），超单文件 ≤400 | **拆文件**（D1）：Reader/列表窗口逻辑放新文件；不上调 450 **已关闭（2026-11-24）**：`MailboxViewModel` 现 **366/400**（列表加载与选中拆到 `MailboxViewModel+List.swift`，69 行）。| 并行会话已新增 `MailboxViewModel+Reader.swift`，需在主文件重测后再判断是否闭合 另 `CalendarViewModel` 424→172 + `CalendarProjection` 254。| `CMP-PRES/spec.md` 预算节、`T-1124-19` |
 | R71 | `CMP-APP` `MailboxView.swift` 305 行、`CalendarView.swift` 325 行，均超单文件 ≤300 | **拆文件**（D1）：浮窗入口/手势放独立文件；不上调 320 | 与 W-M3-17 的新视图文件一起落，避免再往主文件加行 | `CMP-APP/spec.md` 预算节、`T-1124-20` |
 | R72 | `Scenes` 合计 **1306/1200**（2026-11-24 16:45），且已有两个 HTML 纯工具（`HTMLText` 221 + `InlineImageHTML` 165） | **立 P1 拆分**（D1）：`HTMLText`/`InlineImageHTML` 到纯工具组件，预算不动 **已关闭（2026-11-24）**：`Scenes` 现 **923/1200**（`HTMLText`/`InlineImageHTML` 拆到 `CMP-HTML`，新 target `HTMLSupport`）。| 拆分触发条件已满足；不排在拆分前继续往 `Scenes` 加功能 `HTMLSupport` 391 行；`Scenes`/`Presentation` 各加一条 `import`。| `architecture.md` §7 第 12 条、`Scenes` 预算 |
@@ -82,7 +82,7 @@ SwiftUI `Window` 显示前不能可靠应用计算尺寸，改用 AppKit `NSWind
 |---|---|---|---|---|
 | R74 | 同步日历集合后，邀请与日历项按 `UID` 去重/改期/取消的冲突规则未定 | 同一会议既有邀请又有日历项；组织者改期；取消 | 重复条目、旧时间、已取消会议仍显示 | Q6 设计时先定「服务器日历优先 + 邀请补历史」的合并表；用真实样本钉住 |
 | R75 | `PendingOps` 离线队列与在线写回并存，顺序/重复写/跨设备一致未定 | 断网删除后恢复网络；同一封在别的设备已改 | 重复删除、已读回退、队列卡死 | M4 P1 设计：单账号 FIFO、幂等键、冲突以服务器为准；先补离线用例 |
-| R76 | 3 个月删邮件行会破坏搜索/日历/附件/选中态的引用完整性 | 定期清理与用户正在浏览/日历引用旧邮件同时发生 | 日历空白、附件打不开、列表选中悬空 | 清理契约先设计级联与保留策略；删除前检查会议/附件引用；补清理用例 |
+| R76 | 3 个月删邮件行会破坏搜索/日历/附件/选中态的引用完整性 | 定期清理与用户正在浏览/日历引用旧邮件同时发生 | 日历空白、附件打不开、列表选中悬空 | 清理契约先设计级联与保留策略；删除前检查会议/附件引用；补清理用例。**2026-12-09 增量**：`resetCollection` 的索引级联与打开库孤儿清理已落地（`REQ-0047`/`SCN-0034`，`CMP-STORE` 设计增量节），可作为保留期清理的级联样板；保留期本身仍待 Q1 定 |
 
 | R78 | `CMP-OUTBOX-STORE` 的草稿表读写**没有直接测试**：规格页原来写的 `--filter OutboxStoreTests` 是死命令（无此套件），组件 535 行只靠 `OutboxTests`/`MailStoreTests` 间接覆盖 | 草稿读写回归、并发写入或按账号查询被改坏 | 草稿丢失、串号、与 `MailStore` 同库事务异常，现有套件都看不见 | 补 `OutboxStore` 直接测试（建表、写入、按账号/文件夹查询、并发写入、与 `MailStore` 同库）；在此之前由 2026-11-29 的门禁 U-32 保持规格页只写真实命令 |
 

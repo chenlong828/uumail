@@ -107,7 +107,7 @@ public actor Outbox {
         let id = OutboxID(item.id)
         let canceled = cancelRequested.remove(id) != nil
 
-        guard let storedAccount = try? store.account(account) else {
+        guard let storedAccount = try? store.accountStore.account(account) else {
             // A missing account row is a local setup problem: retrying the same row can
             // never fix it, so it is permanent even though `invalidInput` is not one of
             // the four gateway failures in the §4.6 table.

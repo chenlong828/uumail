@@ -13,7 +13,7 @@ struct ComposeSceneTests {
         accountAddress: String = "jdoe@corp.test"
     ) throws -> (ComposeScene, MailStore, AccountID, FakeGateway) {
         let store = try MailStore.inMemory()
-        let account = try store.createAccount(
+        let account = try store.accountStore.createAccount(
             NewAccount(displayName: "jdoe", address: accountAddress, host: "mail.corp.test")
         )
         let gateway = FakeGateway()
@@ -293,7 +293,7 @@ struct ComposeSceneTests {
             Folder(serverID: "6", parentID: "0", displayName: "已发送", type: 5),
             Folder(serverID: "7", parentID: "0", displayName: "发件箱", type: 6),
         ]
-        try store.applyFolderSnapshot(account: account, folders: folders, syncKey: "1")
+        try store.folderStore.applyFolderSnapshot(account: account, folders: folders, syncKey: "1")
         try store.applySyncBatch(
             account: account,
             folder: "13",
@@ -372,7 +372,7 @@ struct ComposeSceneTests {
             Folder(serverID: "6", parentID: "0", displayName: "已发送", type: 5),
             Folder(serverID: "7", parentID: "0", displayName: "发件箱", type: 6),
         ]
-        try store.applyFolderSnapshot(account: account, folders: nonMail, syncKey: "1")
+        try store.folderStore.applyFolderSnapshot(account: account, folders: nonMail, syncKey: "1")
         for folder in nonMail {
             try store.applySyncBatch(
                 account: account,
@@ -387,7 +387,7 @@ struct ComposeSceneTests {
         let onlyNonMail = scene.recipientDirectory(account: account)
         #expect(onlyNonMail.isEmpty)
 
-        try store.applyFolderSnapshot(
+        try store.folderStore.applyFolderSnapshot(
             account: account,
             folders: nonMail + [Folder(serverID: "13", parentID: "0", displayName: "收件箱", type: 2)],
             syncKey: "2"
@@ -416,7 +416,7 @@ struct ComposeSceneTests {
             Folder(serverID: "13", parentID: "0", displayName: "收件箱", type: 2),
             Folder(serverID: "20", parentID: "0", displayName: "项目", type: 1),
         ]
-        try store.applyFolderSnapshot(account: account, folders: folders, syncKey: "1")
+        try store.folderStore.applyFolderSnapshot(account: account, folders: folders, syncKey: "1")
         let inbox = (0..<5).map { index in
             MailMessage(
                 serverID: "inbox-\(index)",
@@ -599,7 +599,7 @@ private func makePreV9Database(at path: String) throws {
 struct ComposeSceneDraftTests {
     private func makeScene() throws -> (ComposeScene, MailStore, AccountID, FakeGateway) {
         let store = try MailStore.inMemory()
-        let account = try store.createAccount(
+        let account = try store.accountStore.createAccount(
             NewAccount(displayName: "jdoe", address: "jdoe@corp.test", host: "mail.corp.test")
         )
         let gateway = FakeGateway()

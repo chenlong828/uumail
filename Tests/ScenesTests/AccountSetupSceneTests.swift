@@ -25,9 +25,9 @@ struct AccountSetupSceneTests {
         let probe = SaveProbe()
         credentials.onSave = { _ in
             do {
-                let accounts = try store.accounts()
+                let accounts = try store.accountStore.accounts()
                 probe.accountCount = accounts.count
-                probe.folderCount = try accounts.first.map { try store.folders(account: $0).count }
+                probe.folderCount = try accounts.first.map { try store.folderStore.folders(account: $0).count }
             } catch {
                 probe.failure = error
             }
@@ -40,7 +40,7 @@ struct AccountSetupSceneTests {
         #expect(connected.address == "jdoe@mail.corp.test")
         #expect(connected.displayName == "J Doe")
         #expect(connected.folders.map(\.serverID) == ["13", "4"])
-        #expect(try store.accounts() == [connected.accountID])
+        #expect(try store.accountStore.accounts() == [connected.accountID])
         #expect(credentials.saveCalls == 1)
         #expect(credentials.saved?.host == "mail.corp.test")
         #expect(credentials.saved?.deviceID == "device-1")
@@ -53,7 +53,7 @@ struct AccountSetupSceneTests {
     @Test("an explicit email replaces the account@host From address")
     func explicitEmail() async throws {
         let store = try MailStore.inMemory()
-        let existing = try store.createAccount(
+        let existing = try store.accountStore.createAccount(
             NewAccount(displayName: "J Doe", address: "jdoe@mail.corp.test", host: "mail.corp.test")
         )
         let scene = AccountSetupScene(
@@ -65,7 +65,7 @@ struct AccountSetupSceneTests {
         let connected = try await scene.connect(makeAccountInput(email: "jdoe@corp.test"))
 
         #expect(connected.address == "jdoe@corp.test")
-        #expect(try store.account(existing)?.address == "jdoe@corp.test")
+        #expect(try store.accountStore.account(existing)?.address == "jdoe@corp.test")
     }
 
     @Test("validate probes and provisions without writing the database or credentials")
@@ -78,7 +78,7 @@ struct AccountSetupSceneTests {
         try await scene.validate(makeAccountInput())
 
         #expect(await gateway.calls == [.probe, .provision])
-        #expect(try store.accounts().isEmpty)
+        #expect(try store.accountStore.accounts().isEmpty)
         #expect(credentials.saveCalls == 0)
     }
 
@@ -105,14 +105,14 @@ struct AccountSetupSceneTests {
             _ = try await scene.connect(makeAccountInput())
         }
 
-        #expect(try store.accounts().isEmpty, "the half-configured account must be discarded")
+        #expect(try store.accountStore.accounts().isEmpty, "the half-configured account must be discarded")
         #expect(credentials.saveCalls == 0, "credentials are the last step, so none were written")
     }
 
     @Test("a repeat connect reuses the existing account row")
     func reusesExistingAccount() async throws {
         let store = try MailStore.inMemory()
-        let existing = try store.createAccount(
+        let existing = try store.accountStore.createAccount(
             NewAccount(displayName: "old", address: "old@corp.test", host: "mail.corp.test")
         )
         let gateway = FakeGateway(folders: folderListing)
@@ -121,15 +121,15 @@ struct AccountSetupSceneTests {
         let connected = try await scene.connect(makeAccountInput())
 
         #expect(connected.accountID == existing)
-        #expect(try store.accounts() == [existing])
+        #expect(try store.accountStore.accounts() == [existing])
         #expect(connected.address == "old@corp.test", "the stored row is reported back")
-        #expect(try store.folders(account: existing).count == 2)
+        #expect(try store.folderStore.folders(account: existing).count == 2)
     }
 
     @Test("a failure while reusing an account keeps that account and its data")
     func keepsReusedAccountOnFailure() async throws {
         let store = try MailStore.inMemory()
-        let existing = try store.createAccount(
+        let existing = try store.accountStore.createAccount(
             NewAccount(displayName: "old", address: "old@corp.test", host: "mail.corp.test")
         )
         let gateway = FakeGateway(folders: folderListing, folderError: .offline)
@@ -139,6 +139,6 @@ struct AccountSetupSceneTests {
             _ = try await scene.connect(makeAccountInput())
         }
 
-        #expect(try store.accounts() == [existing], "rollback only discards an account this call created")
+        #expect(try store.accountStore.accounts() == [existing], "rollback only discards an account this call created")
     }
 }

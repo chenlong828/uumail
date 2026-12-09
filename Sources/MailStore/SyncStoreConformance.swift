@@ -7,11 +7,11 @@ import SyncContract
 /// had; these forwarders are the only glue (spec §4.4/D6 replaces `StoreAdapter`).
 extension MailStore: SyncStore {
     public func folders(_ account: AccountID) throws -> [Folder] {
-        try folders(account: account)
+        try folderStore.folders(account: account)
     }
 
     public func applyFolderSnapshot(_ account: AccountID, folders: [Folder], syncKey: String) throws {
-        try applyFolderSnapshot(account: account, folders: folders, syncKey: syncKey)
+        try folderStore.applyFolderSnapshot(account: account, folders: folders, syncKey: syncKey)
     }
 
     public func syncKey(_ account: AccountID, collection: String) throws -> String? {

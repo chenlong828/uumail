@@ -25,14 +25,14 @@ struct CommandLineCompositionTests {
         )
 
         #expect(composition.configuration == configuration)
-        let accounts = try composition.store.accounts()
+        let accounts = try composition.store.accountStore.accounts()
         #expect(accounts.count == 1)
         #expect(accounts.first == composition.account)
         let calls = await gateway.calls
         #expect(calls.contains(.probe))
         #expect(calls.contains(.provision))
         #expect(calls.contains(.folders(syncKey: "0")))
-        #expect(try composition.store.folders(account: composition.account).map(\.serverID) == ["13"])
+        #expect(try composition.store.folderStore.folders(account: composition.account).map(\.serverID) == ["13"])
 
         // A second assembly for the same database reuses the row without probing again.
         let second = try await CommandLineComposition.make(

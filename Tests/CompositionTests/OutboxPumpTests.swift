@@ -50,7 +50,7 @@ private func waitUntil(
 struct OutboxPumpTests {
     private func fixture() throws -> (MailStore, AccountID, PumpGateway, Outbox) {
         let store = try MailStore.inMemory()
-        let account = try store.createAccount(
+        let account = try store.accountStore.createAccount(
             NewAccount(displayName: "jdoe", address: "jdoe@corp.test", host: "mail.corp.test")
         )
         let gateway = PumpGateway()

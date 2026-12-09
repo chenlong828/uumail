@@ -14,23 +14,23 @@ component: CMP-STORE
 - 单元：组件
 - 层 / 类型：L1a；领域基础（数据服务，唯一写入口）
 - 业务价值：为列表、阅读、搜索、发送意图提供**唯一权威本地副本**；没有它，同一封邮件会以三种口径出现在三个模块里。
-- 负责 X：schema 与迁移、事务、幂等 upsert、列表查询、正文分表、FTS、软删除、outbox 行的物理读写、账号状态。
+- 负责 X：schema 与迁移、事务、幂等 upsert、列表查询、正文分表、FTS、软删除、同步游标、空间回收；outbox 行归 `CMP-OUTBOX-STORE`，账号/文件夹行归 `CMP-ACCOUNT-STORE`。
 - 不负责 Y：网络与协议、MIME 组装、发送状态机（归 `Outbox`）、UI 状态。
 - 内部逻辑：批次与 SyncKey 同事务；`(account, folder, serverID)` 幂等；列表查询不扫正文；`claimOutbox` 用 `UPDATE … RETURNING` 单句领取，跨进程不双领。
-- 拥有的数据：`accounts`、`folders`、`messages`、`message_bodies`、`attachments`、`sync_state`、`outbox`、`fts`（唯一写入口）。
+- 拥有的数据：`messages`、`message_bodies`、`attachments`、`sync_state`、`fts`（唯一写入口）；`accounts`/`device_profiles`/`folders` 归 `CMP-ACCOUNT-STORE`，`outbox` 归 `CMP-OUTBOX-STORE`。
 - 变化轴：存储引擎与查询形态（GRDB → 其它）；换引擎只改本组件内部。
-- 公开契约：见契约卡；能力 ID `CMP-STORE#applySyncBatch`、`#markRead`、`#commitMarkRead`、`#commitDelete` 等。
+- 公开契约：见契约卡；能力 ID `CMP-STORE#applySyncBatch`、`#markRead`、`#commitMarkRead`、`#commitDelete`、`#resetCollection`、`#runStorageMaintenance` 等。
 - 入口：`Sources/MailStore/MailStore.swift#MailStore`、`SyncStoreConformance.swift`（`MailStore: SyncStore`）
 - 依赖：`MailDomain`、GRDB。扇出 2。
 - 冷热：读热、写冷热混合；`DatabaseQueue` 单写。
-- 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-STORE`）；2026-11-29 实测 1083 行（`MailStore` 630 + `Migrations` 226 + `DraftSyncStoreConformance` 75 + `MailStore+Lookup` 73 + `SyncStoreConformance` 41 + `Values` 38）。2026-11-24 起 `meetings` 读写析出到 `CMP-MEETING-STORE`（275 行）、outbox 独立到 `CMP-OUTBOX-STORE`（535 行）；草稿读写并入后本组件已超预算，债务登记在 `Scripts/project-baseline.json`，账号/文件夹拆分仍归 `W-REFACTOR-02`。
+- 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-STORE`）；2026-12-09 实测 996 行（`MailStore` 487 + `Migrations` 226 + `DraftSyncStoreConformance` 75 + `MailStore+Lookup` 73 + `MailStore+Maintenance` 56 + `SyncStoreConformance` 41 + `Values` 38）。`meetings`/outbox/账号与文件夹已分别析出到 `CMP-MEETING-STORE`/`CMP-OUTBOX-STORE`/`CMP-ACCOUNT-STORE`（`W-REFACTOR-02`，2026-12-09），本组件回到预算内。
 - 单独运行：`./Scripts/swiftw test --filter MailStoreTests`
 - 删除测试：删掉后场景、同步、搜索各自拼 SQL 并各自维护 SyncKey → 复杂度分散，是真边界。
 
 ## 契约卡：MailStore v10
 
-- 账号：`createAccount(NewAccount)`（`draft`）、`markAccountReady`、`discardAccount`（仅无消息）、`account(_:)`（返回 `displayName/address/host`）、`accounts()`。
-- 文件夹与同步：`folders(account:)`、`applyFolderSnapshot(account:folders:syncKey:)`、`applySyncBatch(account:folder:added:changed:removedServerIDs:syncKey:)`、`syncKey(account:collection:)`、`resetCollection(account:folder:)`；已实现 `markRead(account:folder:serverID:)`、`commitMarkRead(account:folder:serverID:delta:)`、`commitDelete(account:folder:serverID:delta:)`（T-1114-14；见文末设计增量）。
+- 账号与文件夹：由 `CMP-ACCOUNT-STORE` 提供（`createAccount`/`accounts`/`account`/`updateAccountAddress`/`markAccountReady`/`discardAccount`/`folders`/`applyFolderSnapshot`），`MailStore` 不再转发（2026-12-09 `W-REFACTOR-02`）。
+- 同步：`applySyncBatch(account:folder:added:changed:removedServerIDs:syncKey:)`、`syncKey(account:collection:)`、`setSyncKey`、`resetCollection(account:folder:)`（连同该夹的搜索索引行一起清）、`runStorageMaintenance(vacuumThresholdBytes:)`；已实现 `markRead(account:folder:serverID:)`、`commitMarkRead(account:folder:serverID:delta:)`、`commitDelete(account:folder:serverID:delta:)`（T-1114-14；见文末设计增量）。
 - 读：`messages(account:folder:limit:)`、`body(account:folder:serverID:)`、`attachments(account:folder:messageID:)`、`searchLocal(account:query:limit:)`。
 - 正文与附件：`applyBody(account:folder:serverID:html:)`、`markAttachmentCached(account:folder:messageID:fileReference:cachePath:)`。
 - outbox：`saveDraft`、`enqueueOutbox`、`pendingOutbox`、`claimOutbox(account:now:lease:)`、`markOutboxSent`、`markOutboxFailed`、`releaseOutbox`、`cancelOutbox`、`outboxItem`。
@@ -46,8 +46,7 @@ component: CMP-STORE
 
 | 实体 | 唯一写入口 | 写契约 | 读方 | 一致性 |
 |---|---|---|---|---|
-| accounts | CMP-STORE | `createAccount/markAccountReady/discardAccount` | CMP-SCN-ACCOUNT、CMP-ROOT | 强 |
-| folders | CMP-STORE | `applyFolderSnapshot` | CMP-SCN-READ、CMP-SYNC | 强 |
+| accounts / device_profiles / folders | CMP-ACCOUNT-STORE（2026-12-09 起） | `createAccount/markAccountReady/discardAccount`、`applyFolderSnapshot` | CMP-SCN-ACCOUNT、CMP-ROOT、CMP-SYNC、CMP-SCN-READ | 强 |
 | messages / message_bodies / attachments | CMP-STORE | `applySyncBatch` / `applyBody` / `markAttachmentCached`；`markRead/commitMarkRead/commitDelete`（T-1114-10 设计，2026-11-14 已实现） | 阅读、搜索 | 强 |
 | sync_state | CMP-STORE | `applySyncBatch/applyFolderSnapshot/resetCollection`；`commitMarkRead/commitDelete`（T-1114-10 设计，2026-11-14 已实现） | CMP-SYNC | 强（与批次/写提交同事务） |
 | outbox | CMP-STORE（行）/ CMP-OUT（状态机） | `enqueueOutbox/claimOutbox/markOutbox*` | CMP-SCN-COMPOSE、CMP-OUT | 强 |
@@ -291,3 +290,11 @@ component: CMP-STORE
 - 并发/事务：与其它账号写共用同一 `DatabaseQueue` 单写；不跨表、不与凭据保存组成事务（迁移先于 `credentials.save`，失败不回滚地址）。
 - 验证：本增量不新增存储层测试；地址迁移行为由 `AccountSetupSceneTests.explicitEmail` 与「a repeat connect reuses the existing account row」覆盖（见 `CMP-SCN-ACCOUNT`），`MailStoreTests` 既有账号/文件夹用例不回归。
 
+
+## 设计增量：本地库空间回收（REQ-0047 / SCN-0034，2026-12-09）
+
+- **根因**：`resetCollection` 只删 `messages`/`message_bodies`/`sync_state`，不删 `messages_fts`；网关返回 Sync 状态 3/4 时每整夹重同步一次就留下约 250 条孤儿索引。实测本机库 69.3 MB 中 62.5 MB 是死索引（4 581 条孤儿 / 4 850 条）。
+- **修复**：`resetCollection` 在同一事务里先删该夹的 `messages_fts` 行（`rowid IN (SELECT rowid FROM messages WHERE account_id = ? AND folder_id = ?)`），再删消息行；附件行保留，`cache_path` 让缓存文件在重同步后仍能复用。
+- **启动维护**：`runStorageMaintenance(vacuumThresholdBytes:)` 在 `MailStore.init` 迁移之后执行（尽力而为，失败不阻止打开库）：事务内删 FTS/附件/正文孤儿并 `optimize` 搜索索引，事务外当 `freelist_count * page_size` 超过 4 MB 时 `VACUUM`。顺序不能反：只 VACUUM 不 optimize 会让文件变大（2026-12-09 实测 69.3 MB → 71.7 MB）。
+- **不改 schema**（仍 v13）、不改依赖、不新增 target；附件缓存文件不引入文件级 GC，仍由 2 GB「最旧优先」策略淘汰。
+- **契约测试**：`StorageMaintenanceTests` 4 例（复位后索引行数 == 消息行数且其他文件夹不受影响；旧库重开后孤儿被清且 live 邮件仍可搜；碎片库被压回且 `integrity_check = ok`；健康库不 VACUUM 且有效附件/正文不动）。

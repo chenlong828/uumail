@@ -277,10 +277,10 @@ func makeMailboxFixture(
     dwellSleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
 ) throws -> MailboxFixture {
     let store = try MailStore.inMemory()
-    let account = try store.createAccount(
+    let account = try store.accountStore.createAccount(
         NewAccount(displayName: "jdoe", address: "jdoe@corp.test", host: "mail.corp.test")
     )
-    try store.applyFolderSnapshot(account: account, folders: folders, syncKey: "1")
+    try store.folderStore.applyFolderSnapshot(account: account, folders: folders, syncKey: "1")
     for (folderID, list) in messages where !list.isEmpty {
         try store.applySyncBatch(
             account: account,

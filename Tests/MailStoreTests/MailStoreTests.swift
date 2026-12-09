@@ -14,8 +14,8 @@ struct MailStoreTests {
     @Test("createAccount returns a usable id")
     func createAccount() throws {
         let store = try makeStore()
-        let id = try store.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
-        let account = try #require(try store.account(id))
+        let id = try store.accountStore.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
+        let account = try #require(try store.accountStore.account(id))
         #expect(account.displayName == "工作")
         #expect(account.address == "jdoe@corp.test")
     }
@@ -23,8 +23,8 @@ struct MailStoreTests {
     @Test("applyFolderSnapshot stores folders in mailbox order and advances the key")
     func applySnapshot() throws {
         let store = try makeStore()
-        let id = try store.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
-        try store.applyFolderSnapshot(
+        let id = try store.accountStore.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
+        try store.folderStore.applyFolderSnapshot(
             account: id,
             folders: [
                 MailFolder(serverID: "9", parentID: "0", displayName: "Projects", type: 1),
@@ -33,7 +33,7 @@ struct MailStoreTests {
             ],
             syncKey: "3"
         )
-        let folders = try store.folders(account: id)
+        let folders = try store.folderStore.folders(account: id)
         // 系统文件夹在前（收件箱/草稿/已发送/已删除），用户文件夹在后
         #expect(folders.map(\.displayName) == ["Inbox", "Deleted", "Projects"])
         #expect(try store.syncKey(account: id, collection: "folders") == "3")
@@ -42,19 +42,19 @@ struct MailStoreTests {
     @Test("re-applying the same snapshot does not duplicate rows")
     func idempotentUpsert() throws {
         let store = try makeStore()
-        let id = try store.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
+        let id = try store.accountStore.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
         let snapshot = [MailFolder(serverID: "8", parentID: "0", displayName: "Inbox", type: 2)]
-        try store.applyFolderSnapshot(account: id, folders: snapshot, syncKey: "1")
-        try store.applyFolderSnapshot(account: id, folders: snapshot, syncKey: "2")
-        #expect(try store.folders(account: id).count == 1)
+        try store.folderStore.applyFolderSnapshot(account: id, folders: snapshot, syncKey: "1")
+        try store.folderStore.applyFolderSnapshot(account: id, folders: snapshot, syncKey: "2")
+        #expect(try store.folderStore.folders(account: id).count == 1)
         #expect(try store.syncKey(account: id, collection: "folders") == "2")
     }
 
     @Test("removed folders disappear from reads but survive as soft deletes")
     func softDelete() throws {
         let store = try makeStore()
-        let id = try store.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
-        try store.applyFolderSnapshot(
+        let id = try store.accountStore.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
+        try store.folderStore.applyFolderSnapshot(
             account: id,
             folders: [
                 MailFolder(serverID: "8", parentID: "0", displayName: "Inbox", type: 2),
@@ -62,30 +62,30 @@ struct MailStoreTests {
             ],
             syncKey: "1"
         )
-        try store.applyFolderSnapshot(account: id, folders: [], removedServerIDs: ["9"], syncKey: "2")
-        #expect(try store.folders(account: id).map(\.displayName) == ["Inbox"])
+        try store.folderStore.applyFolderSnapshot(account: id, folders: [], removedServerIDs: ["9"], syncKey: "2")
+        #expect(try store.folderStore.folders(account: id).map(\.displayName) == ["Inbox"])
     }
 
     @Test("a folder that comes back is resurrected, not duplicated")
     func resurrection() throws {
         let store = try makeStore()
-        let id = try store.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
-        try store.applyFolderSnapshot(account: id, folders: [
+        let id = try store.accountStore.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
+        try store.folderStore.applyFolderSnapshot(account: id, folders: [
             MailFolder(serverID: "9", parentID: "0", displayName: "Old", type: 1),
         ], syncKey: "1")
-        try store.applyFolderSnapshot(account: id, folders: [], removedServerIDs: ["9"], syncKey: "2")
-        try store.applyFolderSnapshot(account: id, folders: [
+        try store.folderStore.applyFolderSnapshot(account: id, folders: [], removedServerIDs: ["9"], syncKey: "2")
+        try store.folderStore.applyFolderSnapshot(account: id, folders: [
             MailFolder(serverID: "9", parentID: "0", displayName: "Old", type: 1),
         ], syncKey: "3")
-        #expect(try store.folders(account: id).count == 1)
+        #expect(try store.folderStore.folders(account: id).count == 1)
     }
 
     @Test("an invalid folder rolls the whole batch back")
     func rollbackOnInvalidFolder() throws {
         let store = try makeStore()
-        let id = try store.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
+        let id = try store.accountStore.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
         #expect(throws: MailStoreError.invalidFolder(reason: "empty serverID")) {
-            try store.applyFolderSnapshot(
+            try store.folderStore.applyFolderSnapshot(
                 account: id,
                 folders: [
                     MailFolder(serverID: "8", parentID: "0", displayName: "Inbox", type: 2),
@@ -94,7 +94,7 @@ struct MailStoreTests {
                 syncKey: "1"
             )
         }
-        #expect(try store.folders(account: id).isEmpty)
+        #expect(try store.folderStore.folders(account: id).isEmpty)
         #expect(try store.syncKey(account: id, collection: "folders") == nil)
     }
 
@@ -103,7 +103,7 @@ struct MailStoreTests {
         let store = try makeStore()
         let ghost = AccountID("ghost")
         #expect(throws: MailStoreError.accountNotFound(ghost)) {
-            try store.applyFolderSnapshot(account: ghost, folders: [], syncKey: "1")
+            try store.folderStore.applyFolderSnapshot(account: ghost, folders: [], syncKey: "1")
         }
     }
 }
@@ -112,8 +112,8 @@ struct MailStoreTests {
 struct MailStoreSyncTests {
     private func seededStore() throws -> (MailStore, AccountID) {
         let store = try MailStore.inMemory()
-        let id = try store.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
-        try store.applyFolderSnapshot(
+        let id = try store.accountStore.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
+        try store.folderStore.applyFolderSnapshot(
             account: id,
             folders: [MailFolder(serverID: "13", parentID: "0", displayName: "收件箱", type: 2)],
             syncKey: "1"
@@ -283,8 +283,8 @@ struct MailStoreBodyTests {
     @Test("a fetched body is stored separately from the envelope and updated in place")
     func storesBody() throws {
         let store = try MailStore.inMemory()
-        let id = try store.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
-        try store.applyFolderSnapshot(account: id, folders: [
+        let id = try store.accountStore.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
+        try store.folderStore.applyFolderSnapshot(account: id, folders: [
             MailFolder(serverID: "13", parentID: "0", displayName: "收件箱", type: 2),
         ], syncKey: "1")
         try store.applySyncBatch(account: id, folder: "13", added: [
@@ -302,15 +302,15 @@ struct MailStoreBodyTests {
     @Test("an unfetched message has no body row")
     func noBody() throws {
         let store = try MailStore.inMemory()
-        let id = try store.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
+        let id = try store.accountStore.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
         #expect(try store.body(account: id, folder: "13", serverID: "1") == nil)
     }
 
     @Test("a sync preview rides on the envelope and never counts as a body")
     func previewIsNotABody() throws {
         let store = try MailStore.inMemory()
-        let id = try store.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
-        try store.applyFolderSnapshot(account: id, folders: [
+        let id = try store.accountStore.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
+        try store.folderStore.applyFolderSnapshot(account: id, folders: [
             MailFolder(serverID: "13", parentID: "0", displayName: "收件箱", type: 2),
         ], syncKey: "1")
         try store.applySyncBatch(account: id, folder: "13", added: [
@@ -330,8 +330,8 @@ struct MailStoreBodyTests {
     @Test("a resync does not overwrite a fetched body with the preview")
     func resyncKeepsFetchedBody() throws {
         let store = try MailStore.inMemory()
-        let id = try store.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
-        try store.applyFolderSnapshot(account: id, folders: [
+        let id = try store.accountStore.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
+        try store.folderStore.applyFolderSnapshot(account: id, folders: [
             MailFolder(serverID: "13", parentID: "0", displayName: "收件箱", type: 2),
         ], syncKey: "1")
         try store.applySyncBatch(account: id, folder: "13", added: [
@@ -351,8 +351,8 @@ struct MailStoreBodyTests {
     @Test("a message is searchable by its preview before the body arrives")
     func previewSearchable() throws {
         let store = try MailStore.inMemory()
-        let id = try store.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
-        try store.applyFolderSnapshot(account: id, folders: [
+        let id = try store.accountStore.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
+        try store.folderStore.applyFolderSnapshot(account: id, folders: [
             MailFolder(serverID: "13", parentID: "0", displayName: "收件箱", type: 2),
         ], syncKey: "1")
         try store.applySyncBatch(account: id, folder: "13", added: [
@@ -369,7 +369,7 @@ struct MailStoreBodyTests {
 struct MailStoreOutboxTests {
     private func seeded() throws -> (MailStore, AccountID) {
         let store = try MailStore.inMemory()
-        let id = try store.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
+        let id = try store.accountStore.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
         return (store, id)
     }
 
@@ -511,14 +511,14 @@ struct MailStoreOutboxTests {
 struct MailStoreAccountLifecycleTests {
     private func seeded() throws -> (MailStore, AccountID) {
         let store = try MailStore.inMemory()
-        let id = try store.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
+        let id = try store.accountStore.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
         return (store, id)
     }
 
     @Test("account() exposes the stored host that sending uses")
     func accountHost() throws {
         let (store, id) = try seeded()
-        let account = try #require(try store.account(id))
+        let account = try #require(try store.accountStore.account(id))
         #expect(account.address == "jdoe@corp.test")
         #expect(account.host == "mail.corp.test")
     }
@@ -526,15 +526,15 @@ struct MailStoreAccountLifecycleTests {
     @Test("discardAccount removes an account that never received mail")
     func discardEmpty() throws {
         let (store, id) = try seeded()
-        try store.discardAccount(id)
-        #expect(try store.accounts().isEmpty)
-        #expect(try store.account(id) == nil)
+        try store.accountStore.discardAccount(id)
+        #expect(try store.accountStore.accounts().isEmpty)
+        #expect(try store.accountStore.account(id) == nil)
     }
 
     @Test("discardAccount refuses to drop an account that owns messages")
     func discardNotEmpty() throws {
         let (store, id) = try seeded()
-        try store.applyFolderSnapshot(account: id, folders: [
+        try store.folderStore.applyFolderSnapshot(account: id, folders: [
             MailFolder(serverID: "13", parentID: "0", displayName: "收件箱", type: 2),
         ], syncKey: "1")
         try store.applySyncBatch(account: id, folder: "13", added: [
@@ -542,17 +542,17 @@ struct MailStoreAccountLifecycleTests {
         ], changed: [], removedServerIDs: [], syncKey: "2")
 
         #expect(throws: MailStoreError.accountNotEmpty(id)) {
-            try store.discardAccount(id)
+            try store.accountStore.discardAccount(id)
         }
-        #expect(try store.accounts() == [id])
+        #expect(try store.accountStore.accounts() == [id])
     }
 
     @Test("markAccountReady requires an existing account")
     func markReady() throws {
         let (store, id) = try seeded()
-        try store.markAccountReady(id)
+        try store.accountStore.markAccountReady(id)
         #expect(throws: MailStoreError.accountNotFound(AccountID("missing"))) {
-            try store.markAccountReady(AccountID("missing"))
+            try store.accountStore.markAccountReady(AccountID("missing"))
         }
     }
 }
@@ -561,8 +561,8 @@ struct MailStoreAccountLifecycleTests {
 struct MailStoreSearchTests {
     private func seeded() throws -> (MailStore, AccountID) {
         let store = try MailStore.inMemory()
-        let id = try store.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
-        try store.applyFolderSnapshot(account: id, folders: [
+        let id = try store.accountStore.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
+        try store.folderStore.applyFolderSnapshot(account: id, folders: [
             MailFolder(serverID: "13", parentID: "0", displayName: "收件箱", type: 2),
         ], syncKey: "1")
         try store.applySyncBatch(account: id, folder: "13", added: [
@@ -623,8 +623,8 @@ struct MailStoreShortQueryTests {
     @Test("two-character CJK queries fall back to LIKE and still match")
     func shortQuery() throws {
         let store = try MailStore.inMemory()
-        let id = try store.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
-        try store.applyFolderSnapshot(account: id, folders: [
+        let id = try store.accountStore.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
+        try store.folderStore.applyFolderSnapshot(account: id, folders: [
             MailFolder(serverID: "13", parentID: "0", displayName: "收件箱", type: 2),
         ], syncKey: "1")
         try store.applySyncBatch(account: id, folder: "13", added: [
@@ -638,10 +638,10 @@ struct MailStoreShortQueryTests {
 struct MailStoreWritePathTests {
     private func seeded() throws -> (MailStore, AccountID) {
         let store = try MailStore.inMemory()
-        let id = try store.createAccount(
+        let id = try store.accountStore.createAccount(
             NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test")
         )
-        try store.applyFolderSnapshot(
+        try store.folderStore.applyFolderSnapshot(
             account: id,
             folders: [MailFolder(serverID: "13", parentID: "0", displayName: "收件箱", type: 2)],
             syncKey: "1"
@@ -680,10 +680,10 @@ struct MailStoreWritePathTests {
     @Test("attachment ContentId is stored, read back, and kept when a resync omits it")
     func attachmentContentIDRoundTrip() throws {
         let store = try MailStore.inMemory()
-        let id = try store.createAccount(
+        let id = try store.accountStore.createAccount(
             NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test")
         )
-        try store.applyFolderSnapshot(
+        try store.folderStore.applyFolderSnapshot(
             account: id,
             folders: [MailFolder(serverID: "13", parentID: "0", displayName: "收件箱", type: 2)],
             syncKey: "1"

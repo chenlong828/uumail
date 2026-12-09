@@ -15,8 +15,9 @@ updated: 2026-12-09
 ## 当前状态（2026-12-09）
 
 - **最新发布**：`v0.9.0`（首个公开版，2026-12-09）。GitHub Releases 提供 `.app` 下载；构建记录见 `dist/build-info.txt`。
-- **代码基线**：513 tests / 87 suites 通过；架构 4 门通过；SwiftLint 基线外 0。
-- **文档证据**：33 张场景卡中 27 张 `verified`，6 张仍是 `designed`（`SCN-0001…0006`）；46 张需求卡中 35 张 `delivered`，其余为早期核心卡的 `accepted`/`draft`。
+- **代码基线**：521 tests / 89 suites 通过；架构 4 门通过；SwiftLint 基线外 0；`check-project.py --full` 仍有 1 个存量 error（`CMP-HTML` 439/420，2026-12-09 实测，未收口）。
+- **文档证据**：34 张场景卡中 28 张 `verified`，6 张仍是 `designed`（`SCN-0001…0006`）；47 张需求卡中 36 张 `delivered`，其余为早期核心卡的 `accepted`/`draft`。
+- **2026-12-09 收口**：`REQ-0047` + `W-REFACTOR-02`。账号/文件夹存储拆到 `CMP-ACCOUNT-STORE`（`CMP-STORE` 1083→996，`U-02` 出清）；`resetCollection` 级联删除搜索索引、打开库时清孤儿并按空闲页阈值 `VACUUM`。本机真实库 69.34 MB → 8.26 MB（自动清理，空闲页 3.9 MB 未及阈值未 VACUUM）→ 4.76 MB（一次手工 VACUUM）。过程记录 `task-spaces/20261209-1510-storage-leak/`。
 - **下一优先级**：① R73 场景证据收口（补 `SCN-0001…0006` 的 3 正 1 反与真机冒烟）→ ② R13 待发/失败角标 → ③ M4 延后项（`PendingOps`、`mail.lock`、Exchange 日历集合）。
 - **发布前人工项**：真实鼠标多选/批量删除、深色/225%/VoiceOver、日历像素与 `NSWorkspace`、真实改密后的重认证；详见各场景卡与发布记录。
 
@@ -39,14 +40,13 @@ updated: 2026-12-09
 | R73 核心场景证据收口 | M1/M2 | 功能已交付 | 补 `SCN-0001…0006` 的 3 正 1 反与人工冒烟，逐张转 `verified`；不改功能 |
 | R13 outbox 待发/失败角标 | M3 | W-M3-17 已完成 | 列表/状态栏显示 pending/failed 数；见 `risks.md` R13 |
 | M4 延后项 | M4 | 各设计门 | `PendingOps`（P1）、`mail.lock` 进程租约、Exchange 日历集合（新需求）；见 `open-questions.md` |
-| W-REFACTOR-02 账号/文件夹存储拆分 | — | 三条事务不变量先设计 | 未立项；不夹带进其它工序 |
 
 ### 已完成（索引）
 
-- **文档与结构**：W-DOC-01、W-SCN-REFACTOR、W-REFACTOR-03、W-REFACTOR-04（见 `history/works/` 与文末任务表）。
+- **文档与结构**：W-DOC-01、W-SCN-REFACTOR、W-REFACTOR-02、W-REFACTOR-03、W-REFACTOR-04（过程记录见 `task-spaces/` 与文末任务表）。
 - **M1**：W-M1-01 账号接入（`history/works/2026-11-09-m1-account-access/`）、W-M1-02 文件夹树、W-M1-03 收件箱同步、W-M1-04 正文/附件（功能已完成；场景证据归 R73）。
 - **M2**：W-M2-01 Outbox/发信、W-M2-02 回复/转发/草稿、W-M2-03 全部回复（任务表见 §W-M2-03）。
-- **M3**：W-M3-01 Ping/通知、W-M3-02 本地搜索、W-M3-03 已读/删除、W-M3-04 主题、W-M3-05 信封头、W-M3-06 远程开关/手动置读、W-M3-07 字号、W-M3-08 HTML 回复、W-M3-09 收件人联想、W-M3-10 候选宽度、W-M3-11 ATS、W-M3-12 内联图、W-M3-13 附件交互、W-M3-14 ContentId、W-M3-15 宽表/附件条、W-M3-16 日历、W-M3-17 浮窗、W-M3-18 列宽/双击、W-M3-19 顶部切换/Sent、W-M3-20 日历两栏、W-M3-21 撰写顶栏、W-M3-22 顶栏分组、W-M3-23 草稿箱、W-M3-24 草稿同步、W-M3-25 姓名宽度、W-M3-26 转发卡死、W-M3-27 重认证、W-M3-28 多选删除。
+- **M3**：W-M3-01 Ping/通知、W-M3-02 本地搜索、W-M3-03 已读/删除、W-M3-04 主题、W-M3-05 信封头、W-M3-06 远程开关/手动置读、W-M3-07 字号、W-M3-08 HTML 回复、W-M3-09 收件人联想、W-M3-10 候选宽度、W-M3-11 ATS、W-M3-12 内联图、W-M3-13 附件交互、W-M3-14 ContentId、W-M3-15 宽表/附件条、W-M3-16 日历、W-M3-17 浮窗、W-M3-18 列宽/双击、W-M3-19 顶部切换/Sent、W-M3-20 日历两栏、W-M3-21 撰写顶栏、W-M3-22 顶栏分组、W-M3-23 草稿箱、W-M3-24 草稿同步、W-M3-25 姓名宽度、W-M3-26 转发卡死、W-M3-27 重认证、W-M3-28 多选删除、W-M3-29 本地库空间回收。
   - 每项的组件、依赖、实现/验证与任务表：见文末对应 `§W-M3-xx` 节；过程记录在 `task-spaces/`。
 
 ## 批次纪律
@@ -60,7 +60,7 @@ updated: 2026-12-09
 - **R73 仍欠证据**：`SCN-0001…0006` 仍未 `verified`。`v0.9.0` 已按实际能力发布；补齐 3 正 1 反与人工冒烟前，不把 M1/M2 标为完成。
 - **R13 下一批**：outbox 待发/失败角标，位于列表/状态栏。
 - **M4 延后项**：Q2 `PendingOps`（P1）、Q3 `mail.lock`、Q6 Exchange 日历集合（新需求，先 P1）。
-- **结构**：W-REFACTOR-03/04 已完成；W-REFACTOR-02（账号/文件夹存储拆分）未立项，先设计三条事务不变量。
+- **结构**：W-REFACTOR-02/03/04 已完成；`CMP-STORE` 回到预算内（996/1000），`CMP-HTML` 439/420 仍是存量债务。
 - **继续延后**：R49/R53/R54/R55/R60/R61（技术欠账，不排下一批）。
 - 历史拍板依据：`history/decisions/2026-11-24-risk-review-decisions.md`；仍未关闭的风险见 `risks.md`。
 

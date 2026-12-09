@@ -540,7 +540,7 @@ struct DraftListTests {
     @Test("a draft from another account is not listed")
     func draftsArePerAccount() throws {
         let fixture = try makeMailboxFixture()
-        let other = try fixture.store.createAccount(
+        let other = try fixture.store.accountStore.createAccount(
             NewAccount(displayName: "other", address: "o@corp.test", host: "mail.corp.test")
         )
         let first = fixture.viewModel.composeNew()

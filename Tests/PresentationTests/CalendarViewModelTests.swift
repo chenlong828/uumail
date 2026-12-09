@@ -130,10 +130,10 @@ struct CalendarViewModelTests {
     @MainActor
     private func makeModel() throws -> (CalendarViewModel, MailStore, AccountID) {
         let store = try MailStore.inMemory()
-        let account = try store.createAccount(
+        let account = try store.accountStore.createAccount(
             NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test")
         )
-        try store.applyFolderSnapshot(
+        try store.folderStore.applyFolderSnapshot(
             account: account,
             folders: [Folder(serverID: "13", parentID: "0", displayName: "收件箱", type: 2)],
             syncKey: "1"

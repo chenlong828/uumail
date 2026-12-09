@@ -23,7 +23,7 @@ struct DatabaseJournalModeTests {
         defer { try? FileManager.default.removeItem(at: directory) }
 
         let store = try MailStore(path: path)
-        _ = try store.createAccount(
+        _ = try store.accountStore.createAccount(
             NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test")
         )
 
@@ -38,12 +38,12 @@ struct DatabaseJournalModeTests {
         defer { try? FileManager.default.removeItem(at: directory) }
 
         let first = try MailStore(path: path)
-        let account = try first.createAccount(
+        let account = try first.accountStore.createAccount(
             NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test")
         )
 
         let second = try MailStore(path: path)
-        #expect(try second.accounts() == [account])
+        #expect(try second.accountStore.accounts() == [account])
         #expect(try second.outbox.pendingOutbox(account: account).isEmpty)
     }
 }

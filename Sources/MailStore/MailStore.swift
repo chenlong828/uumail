@@ -4,14 +4,18 @@ import MailDomain
 import SyncContract
 
 /// The single writer for the local mail database (see `doc/design/components/CMP-STORE/spec.md`).
-/// This slice owns accounts, device profiles, folders and sync state; message tables arrive
-/// with the sync work.
+/// Owns messages, bodies, attachments, the search index and the sync cursors; account,
+/// folder and outbox rows live behind their own store components on the same queue.
 public final class MailStore: @unchecked Sendable {
     let dbQueue: DatabaseQueue
 
     /// The `outbox` table's row store (CMP-OUTBOX-STORE). It shares this store's
     /// `DatabaseQueue`; the table itself is created by `MailStoreMigrations`.
     public let outbox: OutboxStore
+
+    /// Account/device-profile and folder rows (CMP-ACCOUNT-STORE); same queue.
+    public let accountStore: AccountStore
+    public let folderStore: FolderStore
 
     public init(path: String) throws {
         var configuration = Configuration()
@@ -22,7 +26,12 @@ public final class MailStore: @unchecked Sendable {
         }
         dbQueue = try DatabaseQueue(path: path, configuration: configuration)
         outbox = OutboxStore(queue: dbQueue)
+        accountStore = AccountStore(queue: dbQueue)
+        folderStore = FolderStore(queue: dbQueue)
         try migrate()
+        // Best effort (REQ-0047): a failed compaction must not stop a working library
+        // from opening; the next launch retries because nothing is marked done.
+        try? runStorageMaintenance()
     }
 
     public static func inMemory() throws -> MailStore {
@@ -34,178 +43,6 @@ public final class MailStore: @unchecked Sendable {
         var migrator = DatabaseMigrator()
         MailStoreMigrations.register(on: &migrator)
         try migrator.migrate(dbQueue)
-    }
-
-    // MARK: - Accounts
-
-    @discardableResult
-    public func createAccount(_ draft: NewAccount) throws -> AccountID {
-        let id = AccountID(UUID().uuidString)
-        try dbQueue.write { db in
-            try db.execute(
-                sql: """
-                    INSERT INTO accounts (id, display_name, address, host, state, created_at)
-                    VALUES (?, ?, ?, ?, 'draft', ?)
-                    """,
-                arguments: [id.raw, draft.displayName, draft.address, draft.host, Date().timeIntervalSince1970]
-            )
-        }
-        return id
-    }
-
-    public func accounts() throws -> [AccountID] {
-        try dbQueue.read { db in
-            try String.fetchAll(db, sql: "SELECT id FROM accounts ORDER BY created_at")
-                .map(AccountID.init)
-        }
-    }
-
-    /// The stored account as sending needs it: the address is the From header and the
-    /// host is the Message-ID domain (never hardcoded by `Outbox`).
-    public func account(_ id: AccountID) throws -> (displayName: String, address: String, host: String)? {
-        try dbQueue.read { db in
-            try Row.fetchOne(
-                db,
-                sql: "SELECT display_name, address, host FROM accounts WHERE id = ?",
-                arguments: [id.raw]
-            ).map { ($0["display_name"], $0["address"], $0["host"]) }
-        }
-    }
-
-    /// Changes the From address of an existing account (REQ-0039). Setup and app startup
-    /// call this when the stored `account@host` derivation is replaced by an explicit
-    /// mailbox address; it is a data migration, not a schema change.
-    public func updateAccountAddress(_ id: AccountID, address: String) throws {
-        try dbQueue.write { db in
-            try db.execute(
-                sql: "UPDATE accounts SET address = ? WHERE id = ?",
-                arguments: [address, id.raw]
-            )
-            guard db.changesCount == 1 else {
-                throw MailStoreError.accountNotFound(id)
-            }
-        }
-    }
-
-    /// Marks a provisioned account usable. Account setup calls this after folders land.
-    public func markAccountReady(_ id: AccountID) throws {
-        try dbQueue.write { db in
-            try db.execute(
-                sql: "UPDATE accounts SET state = 'ready' WHERE id = ?",
-                arguments: [id.raw]
-            )
-            guard db.changesCount == 1 else {
-                throw MailStoreError.accountNotFound(id)
-            }
-        }
-    }
-
-    /// Drops an account that never received mail (failed setup rollback). Refuses to
-    /// cascade over messages, so a half-configured account cannot delete history.
-    public func discardAccount(_ id: AccountID) throws {
-        try dbQueue.write { db in
-            guard try Bool.fetchOne(
-                db,
-                sql: "SELECT EXISTS(SELECT 1 FROM accounts WHERE id = ?)",
-                arguments: [id.raw]
-            ) == true else {
-                throw MailStoreError.accountNotFound(id)
-            }
-            let messageCount = try Int.fetchOne(
-                db,
-                sql: "SELECT COUNT(*) FROM messages WHERE account_id = ?",
-                arguments: [id.raw]
-            ) ?? 0
-            guard messageCount == 0 else {
-                throw MailStoreError.accountNotEmpty(id)
-            }
-            try db.execute(sql: "DELETE FROM folders WHERE account_id = ?", arguments: [id.raw])
-            try db.execute(sql: "DELETE FROM sync_state WHERE account_id = ?", arguments: [id.raw])
-            try db.execute(sql: "DELETE FROM accounts WHERE id = ?", arguments: [id.raw])
-        }
-    }
-
-    // MARK: - Folders
-
-    public func folders(account id: AccountID) throws -> [StoredFolder] {
-        try dbQueue.read { db in
-            try Row.fetchAll(
-                db,
-                sql: """
-                    SELECT server_id, parent_id, display_name, type
-                    FROM folders
-                    WHERE account_id = ? AND deleted_at IS NULL
-                    ORDER BY CASE type WHEN 2 THEN 0 WHEN 3 THEN 1 WHEN 4 THEN 2 WHEN 5 THEN 3 ELSE 9 END,
-                             display_name
-                    """,
-                arguments: [id.raw]
-            ).map { row in
-                StoredFolder(
-                    serverID: row["server_id"],
-                    parentID: row["parent_id"],
-                    displayName: row["display_name"],
-                    type: row["type"]
-                )
-            }
-        }
-    }
-
-    /// Applies a folder snapshot in one transaction: upserts, soft-deletes the given
-    /// server ids, and advances the folder sync key. A throw rolls the whole batch back.
-    public func applyFolderSnapshot(
-        account id: AccountID,
-        folders incoming: [MailFolder],
-        removedServerIDs: [String] = [],
-        syncKey: String
-    ) throws {
-        for folder in incoming where folder.serverID.isEmpty {
-            throw MailStoreError.invalidFolder(reason: "empty serverID")
-        }
-
-        try dbQueue.write { db in
-            guard try Bool.fetchOne(db, sql: "SELECT EXISTS(SELECT 1 FROM accounts WHERE id = ?)", arguments: [id.raw]) == true else {
-                throw MailStoreError.accountNotFound(id)
-            }
-
-            let now = Date().timeIntervalSince1970
-            for folder in incoming {
-                try db.execute(
-                    sql: """
-                        INSERT INTO folders (account_id, server_id, parent_id, display_name, type, deleted_at, updated_at)
-                        VALUES (?, ?, ?, ?, ?, NULL, ?)
-                        ON CONFLICT(account_id, server_id) DO UPDATE SET
-                            parent_id = excluded.parent_id,
-                            display_name = excluded.display_name,
-                            type = excluded.type,
-                            deleted_at = NULL,
-                            updated_at = excluded.updated_at
-                        """,
-                    arguments: [id.raw, folder.serverID, folder.parentID, folder.displayName, folder.type, now]
-                )
-            }
-
-            for serverID in removedServerIDs {
-                try db.execute(
-                    sql: """
-                        UPDATE folders SET deleted_at = ?, updated_at = ?
-                        WHERE account_id = ? AND server_id = ? AND deleted_at IS NULL
-                        """,
-                    arguments: [now, now, id.raw, serverID]
-                )
-            }
-
-            try db.execute(
-                sql: """
-                    INSERT INTO sync_state (account_id, collection, sync_key, last_sync_at)
-                    VALUES (?, 'folders', ?, ?)
-                    ON CONFLICT(account_id, collection) DO UPDATE SET
-                        sync_key = excluded.sync_key,
-                        last_sync_at = excluded.last_sync_at,
-                        last_error = NULL
-                    """,
-                arguments: [id.raw, syncKey, now]
-            )
-        }
     }
 
     // MARK: - Messages
@@ -381,17 +218,7 @@ public final class MailStore: @unchecked Sendable {
             )
         }
 
-        try db.execute(
-            sql: """
-                INSERT INTO sync_state (account_id, collection, sync_key, last_sync_at)
-                VALUES (?, ?, ?, ?)
-                ON CONFLICT(account_id, collection) DO UPDATE SET
-                    sync_key = excluded.sync_key,
-                    last_sync_at = excluded.last_sync_at,
-                    last_error = NULL
-                """,
-            arguments: [id.raw, folderID, delta.syncKey, now]
-        )
+        try Self.upsertSyncKey(db, account: id, collection: folderID, key: delta.syncKey, now: now)
     }
 
     public func messages(account id: AccountID, folder folderID: String, limit: Int = 50) throws -> [StoredMessage] {
@@ -496,12 +323,24 @@ public final class MailStore: @unchecked Sendable {
         }
     }
 
-    /// Drops one collection's local mirror (messages, previews and cursor) so a full
-    /// re-sync can rebuild it. Used when the server answers Sync status 3/4.
+    /// Drops one collection's local mirror (messages, previews, search rows and cursor) so
+    /// a full re-sync can rebuild it. Used when the server answers Sync status 3/4.
+    ///
+    /// Search index rows go too: `messages_fts` is keyed by `messages.rowid`, so leaving
+    /// them orphans one index copy per re-sync (REQ-0047). Attachment rows stay so a
+    /// cached file keeps its `cache_path` when the re-sync re-adds the message.
     public func resetCollection(account id: AccountID, folder: String) throws {
         try dbQueue.write { db in
             try db.execute(
                 sql: "DELETE FROM message_bodies WHERE account_id = ? AND folder_id = ?",
+                arguments: [id.raw, folder]
+            )
+            try db.execute(
+                sql: """
+                    DELETE FROM messages_fts WHERE rowid IN (
+                        SELECT rowid FROM messages WHERE account_id = ? AND folder_id = ?
+                    )
+                    """,
                 arguments: [id.raw, folder]
             )
             try db.execute(
@@ -602,6 +441,24 @@ public final class MailStore: @unchecked Sendable {
     }
 
     // MARK: - Sync state
+
+    /// Cursor write for a batch or folder snapshot: the key advances and `last_error`
+    /// clears inside the caller's transaction.
+    static func upsertSyncKey(
+        _ db: Database, account id: AccountID, collection: String, key: String, now: TimeInterval
+    ) throws {
+        try db.execute(
+            sql: """
+                INSERT INTO sync_state (account_id, collection, sync_key, last_sync_at)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(account_id, collection) DO UPDATE SET
+                    sync_key = excluded.sync_key,
+                    last_sync_at = excluded.last_sync_at,
+                    last_error = NULL
+                """,
+            arguments: [id.raw, collection, key, now]
+        )
+    }
 
     /// Writes the collection key without touching messages (draft sync uses its own
     /// collection and never stores those items in `messages`).

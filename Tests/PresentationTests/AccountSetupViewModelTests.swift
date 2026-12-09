@@ -45,8 +45,8 @@ struct AccountSetupViewModelTests {
         #expect(viewModel.isBusy == false)
         #expect(viewModel.errorText == nil)
         #expect(credentials.saveCalls == 1)
-        #expect(try store.accounts().count == 1)
-        #expect(try store.folders(account: try #require(viewModel.connected?.accountID)).count == 1)
+        #expect(try store.accountStore.accounts().count == 1)
+        #expect(try store.folderStore.folders(account: try #require(viewModel.connected?.accountID)).count == 1)
     }
 
     @Test("a failed connect shows the mapped error and leaves no account behind")
@@ -66,7 +66,7 @@ struct AccountSetupViewModelTests {
         #expect(viewModel.connected == nil)
         #expect(viewModel.isBusy == false)
         #expect(viewModel.errorText == ErrorText.text(for: .deviceNotRegistered))
-        #expect(try store.accounts().isEmpty)
+        #expect(try store.accountStore.accounts().isEmpty)
         #expect(credentials.saveCalls == 0)
     }
 
@@ -84,7 +84,7 @@ struct AccountSetupViewModelTests {
 
         #expect(valid)
         #expect(viewModel.errorText == nil)
-        #expect(try store.accounts().isEmpty)
+        #expect(try store.accountStore.accounts().isEmpty)
         #expect(credentials.saveCalls == 0)
     }
 

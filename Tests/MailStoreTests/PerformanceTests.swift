@@ -8,8 +8,8 @@ struct PerformanceTests {
     @Test("5k messages: batch insert, list and search stay inside the budget")
     func baseline() throws {
         let store = try MailStore.inMemory()
-        let id = try store.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
-        try store.applyFolderSnapshot(account: id, folders: [
+        let id = try store.accountStore.createAccount(NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test"))
+        try store.folderStore.applyFolderSnapshot(account: id, folders: [
             MailFolder(serverID: "13", parentID: "0", displayName: "收件箱", type: 2),
         ], syncKey: "1")
 
@@ -70,10 +70,10 @@ extension PerformanceTests {
     @Test("5k messages inside the window: the uncapped list query stays under 1s")
     func windowBaseline() throws {
         let store = try MailStore.inMemory()
-        let id = try store.createAccount(
+        let id = try store.accountStore.createAccount(
             NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test")
         )
-        try store.applyFolderSnapshot(account: id, folders: [
+        try store.folderStore.applyFolderSnapshot(account: id, folders: [
             MailFolder(serverID: "13", parentID: "0", displayName: "收件箱", type: 2),
         ], syncKey: "1")
 

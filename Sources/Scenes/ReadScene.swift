@@ -64,7 +64,7 @@ public struct ReadScene: Sendable {
     // MARK: - Local reads (never touch the network)
 
     public func folders() throws -> [Folder] {
-        try store.folders(account: account)
+        try store.folderStore.folders(account: account)
     }
 
     public func messages(folderID: String, limit: Int = 200) throws -> [Message] {

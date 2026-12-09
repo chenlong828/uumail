@@ -104,10 +104,10 @@ struct AppCompositionTests {
         try await waitUntil { composition.route == .mailbox }
 
         #expect(composition.mailbox != nil)
-        let accounts = try store.accounts()
+        let accounts = try store.accountStore.accounts()
         #expect(accounts.count == 1)
         let account = try #require(accounts.first)
-        #expect(try store.account(account)?.address == "jdoe@mail.corp.test")
+        #expect(try store.accountStore.account(account)?.address == "jdoe@mail.corp.test")
         #expect(credentials.saveCalls == 1)
         #expect(credentials.saved == configuration)
         let probeCalls = await gateway.probeCalls
@@ -151,7 +151,7 @@ struct AppCompositionTests {
         #expect(composition.route == .accountSetup)
         #expect(composition.mailbox == nil)
         #expect(composition.accountSetup.errorText == ErrorText.text(for: .authFailed))
-        #expect(try store.accounts().isEmpty, "a failed setup leaves no account row")
+        #expect(try store.accountStore.accounts().isEmpty, "a failed setup leaves no account row")
         #expect(credentials.saveCalls == 0, "a failed setup writes no credentials")
         let probeCalls = await gateway.probeCalls
         let provisionCalls = await gateway.provisionCalls
@@ -191,7 +191,7 @@ struct AppCompositionTests {
         #expect(composition.mailbox == nil)
         let calls = await gateway.calls
         #expect(calls.isEmpty)
-        #expect(try store.accounts().isEmpty)
+        #expect(try store.accountStore.accounts().isEmpty)
         composition.stop()
     }
 

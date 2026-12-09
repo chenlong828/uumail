@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 2,
-  "updated": "2026-11-29",
+  "revision": 3,
+  "updated": "2026-12-09",
   "note": "项目级规则的唯一权威：阈值、组件归属、允许清单都在这里。语言级规则（U-01/03/04/05/06/08/27/28）不在此文件，由 .swiftlint.yml + Scripts/check-lint.sh 执行。规格页（doc/design/components/*/spec.md）只写来历与实测，U-20 负责发现两边不一致。",
   "paths": {
     "source": "Sources",
@@ -72,7 +72,16 @@
         "Sources/MailStore/Migrations.swift",
         "Sources/MailStore/SyncStoreConformance.swift",
         "Sources/MailStore/Values.swift",
-        "Sources/MailStore/DraftSyncStoreConformance.swift"
+        "Sources/MailStore/DraftSyncStoreConformance.swift",
+        "Sources/MailStore/MailStore+Maintenance.swift"
+      ]
+    },
+    "CMP-ACCOUNT-STORE": {
+      "budget": 250,
+      "spec": "CMP-ACCOUNT-STORE",
+      "files": [
+        "Sources/MailStore/AccountStore.swift",
+        "Sources/MailStore/FolderStore.swift"
       ]
     },
     "CMP-MEETING-STORE": {
@@ -299,6 +308,12 @@
       "change": "CMP-CLI 新增 budget=400",
       "reason": "该组件此前没有任何预算约束；按同类单组件 target（SYNC-CONTRACT/WBXML/OUTBOX-STORE 均 400）定的初始上限",
       "observed": "284 行（71% 水位）"
+    },
+    {
+      "at": "2026-12-09",
+      "change": "新增 CMP-ACCOUNT-STORE（accounts/folders 拆分，W-REFACTOR-02）；CMP-STORE 文件表加 MailStore+Maintenance.swift",
+      "reason": "CMP-STORE 已顶在预算线（1083/1000），REQ-0047 的空间回收修复无法在不调预算的前提下落地",
+      "observed": "CMP-STORE 1083→996/1000；CMP-ACCOUNT-STORE 239/250"
     }
   ],
   "package": {

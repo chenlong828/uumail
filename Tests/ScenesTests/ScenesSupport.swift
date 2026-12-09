@@ -382,10 +382,10 @@ func makeAccountInput(
 /// A store with one ready account and the inbox folder; read tests apply bodies on top.
 func seededReadStore() throws -> (MailStore, AccountID) {
     let store = try MailStore.inMemory()
-    let account = try store.createAccount(
+    let account = try store.accountStore.createAccount(
         NewAccount(displayName: "jdoe", address: "jdoe@corp.test", host: "mail.corp.test")
     )
-    try store.applyFolderSnapshot(account: account, folders: [inboxFolder], syncKey: "1")
+    try store.folderStore.applyFolderSnapshot(account: account, folders: [inboxFolder], syncKey: "1")
     return (store, account)
 }
 

@@ -8,10 +8,10 @@ struct MessageLookupTests {
     /// Inbox "13" plus archive "14"; both exist so the same server id can live in two folders.
     private func makeStore() throws -> (MailStore, AccountID) {
         let store = try MailStore.inMemory()
-        let id = try store.createAccount(
+        let id = try store.accountStore.createAccount(
             NewAccount(displayName: "工作", address: "jdoe@corp.test", host: "mail.corp.test")
         )
-        try store.applyFolderSnapshot(account: id, folders: [
+        try store.folderStore.applyFolderSnapshot(account: id, folders: [
             MailFolder(serverID: "13", parentID: "0", displayName: "收件箱", type: 2),
             MailFolder(serverID: "14", parentID: "0", displayName: "归档", type: 3),
         ], syncKey: "1")
