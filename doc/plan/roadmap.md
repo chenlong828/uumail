@@ -770,7 +770,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 | `T-1209-01` | `change` | `CMP-PRES` | `T-1209-00` | 已完成（2026-12-09） | `selectedListKeys`、`setSelection`/`toggleSelection`/`extendSelection`、批量删除与失败恢复；`MailboxMultiSelectTests` 9 例 + `SCN-0009` 回归 |
 | `T-1209-02` | `change` | `CMP-APP` | `T-1209-01` | 已完成（2026-12-09） | `Set` 绑定、`ClickModifiers` 映射、状态栏已选数；`ClickModifiersProbe` 6+1 PASS |
 | `T-1209-03` | `verify` | — | `T-1209-02` | 已完成（2026-12-09） | `T-SCN-0033-01..04` 通过；513 tests / 87 suites、架构 4/4、lint 基线外 0 |
-| `T-1209-04` | `doc` | — | `T-1209-03` | 已完成（2026-12-09） | `SCN-0033` 转 `verified`、`REQ-0046` 转 `delivered`、两组件增量与 architecture 更新 |
+| `T-1209-04` | `doc` | — | `T-1209-03` | 已完成（2026-12-09） | `SCN-0033` 转 `verified`、`REQ-0046` 转 `delivered`、两组件增量与 architecture 更新；README 按首个公开版（0.9.0）重写 |
 | `T-1209-05` | `release` | — | `T-1209-04` | 已完成（2026-12-09） | `make-app.sh` 成功、`dist/build-info.txt` 重写 |
 
 发布前人工项：真实 ⌘/⇧ 点击与多选高亮、Backspace 批量删除、失败恢复后的选中/正文、深色与 225% 字号、VoiceOver。
