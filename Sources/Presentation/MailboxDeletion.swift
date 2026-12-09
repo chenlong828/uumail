@@ -3,13 +3,13 @@ import Observation
 import Scenes
 
 /// Temporary hide set + single-flight + error text for keyboard deletion. The scene owns
-/// the server call; this only reflects it and restores the row on failure.
+/// the server calls; this only reflects them and restores rows on failure.
 @MainActor
 @Observable
 final class MailboxDeletion {
     enum Outcome: Equatable {
         case deleted
-        case failed
+        case failed(MessageRef)
         case ignored
     }
 
@@ -23,30 +23,46 @@ final class MailboxDeletion {
         self.read = read
     }
 
-    /// Immediately hides the row. Returns false when another delete is already in flight.
+    /// Immediately hides one row. Returns false when another delete is already in flight.
     func begin(_ ref: MessageRef) -> Bool {
-        guard !isDeleting else { return false }
-        hidden.insert(ref)
+        begin([ref])
+    }
+
+    /// Immediately hides the whole batch. Returns false when a delete is already in flight.
+    func begin(_ refs: [MessageRef]) -> Bool {
+        guard !isDeleting, !refs.isEmpty else { return false }
+        hidden.formUnion(refs)
         isDeleting = true
         errorText = nil
         return true
     }
 
-    func commit(_ ref: MessageRef) async -> Outcome {
-        do {
-            try await read.deleteMessage(ref)
-            isDeleting = false
-            return .deleted
-        } catch {
-            hidden.remove(ref)
-            errorText = ErrorText.text(for: error)
-            isDeleting = false
-            return .failed
+    /// Submits deletes one at a time in `refs` order and stops at the first failure. The
+    /// successful refs stay hidden until the view model reloads and clears them; the failed
+    /// ref and everything after it reappear on screen.
+    func commit(_ refs: [MessageRef]) async -> Outcome {
+        var pending = refs
+        while let ref = pending.first {
+            do {
+                try await read.deleteMessage(ref)
+                pending.removeFirst()
+            } catch {
+                errorText = ErrorText.text(for: error)
+                isDeleting = false
+                hidden.subtract(pending)
+                return .failed(ref)
+            }
         }
+        isDeleting = false
+        return .deleted
     }
 
     func clearHidden(_ ref: MessageRef) {
         hidden.remove(ref)
+    }
+
+    func clearHidden(_ refs: [MessageRef]) {
+        hidden.subtract(refs)
     }
 
     /// A successful sync proves the account is reachable, so an old warning must not stay

@@ -59,6 +59,12 @@ public final class MailboxViewModel {
             selectionGeneration &+= 1
         }
     }
+    /// Every selected row (REQ-0046). The reading pane, toolbar, attachments and dwell
+    /// timer still read the single primary `selectedListKey`; this set only feeds the
+    /// list highlight and the batch delete.
+    public internal(set) var selectedListKeys: Set<String> = []
+    /// Last plain/⌘ click, used as the ⇧ range anchor. Observation-ignored: no view reads it.
+    @ObservationIgnored var selectionAnchorKey: String?
 
     /// Whether the current message may load remote images. Session-only: reset on every
     /// selection change and never persisted (REQ-0018 / SCN-0013).
@@ -240,6 +246,8 @@ public final class MailboxViewModel {
         selection.searchQuery = ""
         selection.messageID = nil
         selectedListKey = nil
+        selectedListKeys = []
+        selectionAnchorKey = nil
         clearBody()
         do {
             try reloadCurrentList(autoSelect: false)
@@ -264,6 +272,8 @@ public final class MailboxViewModel {
         selection.folderID = folderID
         selection.messageID = nil
         selectedListKey = nil
+        selectedListKeys = []
+        selectionAnchorKey = nil
         clearBody()
         do {
             try reloadCurrentList(autoSelect: false)
@@ -275,19 +285,6 @@ public final class MailboxViewModel {
         refreshDwell()
         select(messageID: serverID)
         return selectedListKey != nil
-    }
-
-    /// View-facing selection by composite identity.
-    public func select(listKey: String) {
-        guard let message = messages.first(where: { Self.listKey(for: $0) == listKey }),
-              let ref = ref(for: message),
-              !deletion.hidden.contains(ref)
-        else { return }
-        guard selectedListKey != listKey else { return }
-        selectedListKey = listKey
-        selection.messageID = message.serverID
-        refreshDwell()
-        Task { await self.openSelected() }
     }
 
 }

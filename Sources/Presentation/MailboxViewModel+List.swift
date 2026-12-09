@@ -28,37 +28,20 @@ extension MailboxViewModel {
             messages = try read.search(query, limit: 100)
         }
 
-        if let key = selectedListKey,
-           let message = messages.first(where: { Self.listKey(for: $0) == key }),
-           !isHidden(message) {
-            return
-        }
-        if let id = selection.messageID,
-           let message = messages.first(where: { $0.serverID == id }),
-           !isHidden(message) {
-            selectedListKey = Self.listKey(for: message)
-            return
-        }
-        if autoSelect, let first = visibleMessages.first {
-            select(first, open: true)
-        } else {
-            clearSelection()
-        }
+        pruneSelection(autoSelect: autoSelect)
     }
 
     func select(_ message: Message, open: Bool) {
-        selectedListKey = Self.listKey(for: message)
-        selection.messageID = message.serverID
-        refreshSelectedMeeting()
-        refreshDwell()
-        if open {
-            startBodyLoad()
-        }
+        let key = Self.listKey(for: message)
+        selectionAnchorKey = key
+        applySelection([key], primary: key, open: open)
     }
 
     func clearSelection() {
         selection.messageID = nil
         selectedListKey = nil
+        selectedListKeys = []
+        selectionAnchorKey = nil
         meetingInvite = nil
         clearBody()
         dwell.cancel()
