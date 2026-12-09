@@ -31,7 +31,7 @@ updated: 2026-12-09
 - 列表身份继续用 `(folderID, serverID)` 复合键；跨文件夹搜索结果多选删除按各自 folder 提交（`multiDeleteAcrossFoldersUsesEachFolder`）。
 - 单飞、同步返回时的隐藏集优先、切文件夹不跨列表恢复均有用例。
 - 预算：`MailboxViewModel` 290、`+Selection` 162、`+Delete` 113、`MailboxView` 261、`CalendarSelection` 99，均 ≤ 单文件上限；无新 target/依赖/schema。
-- 架构 4/4、lint 基线外 0、全量 511/87。
+- 架构 4/4、lint 基线外 0、全量 512/87。
 
 ### Hold（不阻塞，发布前/后续）
 

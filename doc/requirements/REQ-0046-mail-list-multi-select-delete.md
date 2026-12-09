@@ -40,5 +40,5 @@ updated: 2026-12-09
     - 多选方式：**macOS 标准 ⌘/⇧**，不加复选框列。
     - 部分失败：**遇错即停**，已删的保留、失败及其后恢复显示并可重试；不做跳过继续，不改批量删除协议。
     - 多选时阅读区：**显示主选中那一封**，不做「已选 N 封」占位。
-- **状态**：`delivered`（2026-12-09 实现并验证：`SCN-0033` 3 正 1 反全绿并转 `verified`，`SCN-0009` 单封回归；全量 511 tests / 87 suites、架构 4/4、lint 基线外 0、`make-app.sh` 成功；证据 `task-spaces/20261209-090000-multi-select-delete/`）。
+- **状态**：`delivered`（2026-12-09 实现并验证：`SCN-0033` 3 正 1 反全绿并转 `verified`，`SCN-0009` 单封回归；全量 512 tests / 87 suites、架构 4/4、lint 基线外 0、`make-app.sh` 成功；证据 `task-spaces/20261209-090000-multi-select-delete/`）。
 - **验收归属**：`SCN-0033` 的 3 正 1 反全部 pass 并转 `verified` + `SCN-0009` 回归不退化 + 本卡约束逐条无违反；需求不另立测试。

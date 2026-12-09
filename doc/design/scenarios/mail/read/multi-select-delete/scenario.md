@@ -78,4 +78,4 @@ scenario: SCN-0033
 - `T-SCN-0033-02`：`multiDeleteDeletesInListOrderAndAdvances`、`multiDeleteTailAndAll`、`multiDeleteAcrossFoldersUsesEachFolder`。
 - `T-SCN-0033-03`：`partialFailureStopsAndRestoresRemaining`（含失败后重试）。
 - `T-SCN-0033-04`：`deleteWithoutSelectionDoesNothing`、`deleteDuringFlightIsIgnored`、`switchFolderDuringDeleteDoesNotRestore`；焦点排他沿用 `SCN-0009` 的既有探针。
-- `SCN-0009` 既有 16 例删除测试全部回归；全量 511 tests / 87 suites、架构 4/4、lint 基线外 0。
+- `SCN-0009` 既有 16 例删除测试全部回归；全量 512 tests / 87 suites、架构 4/4、lint 基线外 0。

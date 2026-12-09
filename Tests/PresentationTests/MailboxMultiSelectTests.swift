@@ -129,6 +129,35 @@ struct MailboxMultiSelectTests {
         #expect(fixture.viewModel.selectedListKey == keyD)
     }
 
+    @Test("T-SCN-0033-01: the native Set binding keeps its primary and prunes off-list keys")
+    func setSelectionKeepsPrimaryAndDropsUnknownKeys() async throws {
+        let fixture = try makeMailboxFixture(messages: ["13": [
+            presentationMessage("1", receivedRaw: "2026-12-09T09:00:00Z"),
+            presentationMessage("2", receivedRaw: "2026-12-09T08:00:00Z"),
+            presentationMessage("3", receivedRaw: "2026-12-09T07:00:00Z"),
+        ]])
+        fixture.viewModel.loadCached()
+        let keyA = try key(fixture, "1")
+        let keyB = try key(fixture, "2")
+        let keyC = try key(fixture, "3")
+
+        fixture.viewModel.setSelection([keyB, keyC, "13\u{1F}999"])
+        #expect(fixture.viewModel.selectedListKeys == [keyB, keyC])
+        #expect(fixture.viewModel.selectedListKey == keyB)
+        #expect(fixture.viewModel.selection.messageID == "2")
+
+        // Keeping the primary while the set changes is the keyboard/accessibility path.
+        fixture.viewModel.select(listKey: keyA)
+        fixture.viewModel.setSelection([keyA, keyC])
+        #expect(fixture.viewModel.selectedListKeys == [keyA, keyC])
+        #expect(fixture.viewModel.selectedListKey == keyA)
+
+        fixture.viewModel.setSelection([])
+        #expect(fixture.viewModel.selectedListKeys.isEmpty)
+        #expect(fixture.viewModel.selectedListKey == nil)
+        #expect(fixture.viewModel.body == .none)
+    }
+
     @Test("T-SCN-0033-02: multi delete hides the batch, deletes in list order and advances")
     func multiDeleteDeletesInListOrderAndAdvances() async throws {
         let gate = WriteGate()

@@ -670,6 +670,6 @@ component: CMP-APP
 - `ClickCatcherView`/`ClickCatcher`（`CalendarSelection.swift`）：单击回调附带 `ClickModifiers{command, shift}`（由 `NSEvent.modifierFlags` 提取）；双击路径与 0.28s 延迟语义不变。日历两个调用点改为忽略修饰键。
 - 状态栏（`MailboxView+Status.swift`）：`selectedListKeys.count > 1` 时显示「已选 N 封 / M 封」，单选用现有「M 封」。
 - 焦点与按键：`.onDeleteCommand` + `.onKeyPress(.delete)` 仍只挂在列表上；搜索框/正文/撰写/配置/草稿/日历不进入删除路径；单飞由 VM 保证。
-- 验证：`ClickModifiersProbe`（编译生产 `CalendarSelection.swift`，合成 `NSEvent`）6 组修饰键 + 双键路径 PASS，证据 `task-spaces/20261209-090000-multi-select-delete/evidence/click-modifiers.txt`；全量 511 tests / 87 suites、架构 4/4。真实鼠标点击/修饰键/多选高亮与深色视觉仍为发布前人工项。
+- 验证：`ClickModifiersProbe`（编译生产 `CalendarSelection.swift`，合成 `NSEvent`）6 组修饰键 + 双键路径 PASS，证据 `task-spaces/20261209-090000-multi-select-delete/evidence/click-modifiers.txt`；全量 512 tests / 87 suites、架构 4/4。真实鼠标点击/修饰键/多选高亮与深色视觉仍为发布前人工项。
 - 预算：`MailboxView` 261、`CalendarSelection` 99、`MessageRowClick` 22，均 ≤300；不新增 target/依赖。
 - 定级：**P2**（跨组件视图契约与 `CMP-PRES` public 面协同；无 schema/依赖/热路径变化）。

@@ -15,7 +15,7 @@ updated: 2026-12-09
   - `T-SCN-0033-02`：`multiDeleteDeletesInListOrderAndAdvances`、`multiDeleteTailAndAll`、`multiDeleteAcrossFoldersUsesEachFolder`。
   - `T-SCN-0033-03`：`partialFailureStopsAndRestoresRemaining`（含失败后重试）。
   - `T-SCN-0033-04`：`deleteWithoutSelectionDoesNothing`、`deleteDuringFlightIsIgnored`、`switchFolderDuringDeleteDoesNotRestore`。
-- `SCN-0009` 单封删除既有用例全部回归；全量 **511 tests / 87 suites** 通过。
+- `SCN-0009` 单封删除既有用例全部回归；全量 **512 tests / 87 suites** 通过。
 - 架构门 **4/4**；`check-lint.sh` 基线外 **0**；`check-project.py` 的 CMP-PRES/U-20 漂移已消除。
 - `REQ-0046` 转 `delivered`；`SCN-0033` 转 `verified`；`SCN-0009` 的「不做多选」旧引用改为指向 `SCN-0033`。
 - `make-app.sh` 成功，`dist/uumail.app` 重新发布，`dist/build-info.txt` 重写。
@@ -24,7 +24,7 @@ updated: 2026-12-09
 
 - `evidence/click-modifiers.txt`：`ClickModifiersProbe` 原始输出（plain/command/shift/command+shift/option/control + 双击）。
 - 定向测试：`./Scripts/swiftw test --filter MailboxMultiSelectTests` → 9 tests / 1 suite pass。
-- 全量：`./Scripts/swiftw test` → 511 tests / 87 suites pass。
+- 全量：`./Scripts/swiftw test` → 512 tests / 87 suites pass。
 - 架构：`./Scripts/check-architecture.sh` → 4/4。
 - lint：`./Scripts/check-lint.sh` → 基线外无新违规。
 - 项目规则：`python3 Scripts/check-project.py` → 仅剩 CMP-HTML 基线外 1 error + 1 warning（本批未触碰该组件，属上一批遗留）。
