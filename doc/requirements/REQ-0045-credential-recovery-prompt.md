@@ -2,7 +2,7 @@
 layer: requirements
 module: global
 scope: project:uumail
-status: accepted
+status: delivered
 updated: 2026-12-08
 ---
 

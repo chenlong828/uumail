@@ -8,89 +8,50 @@ updated: 2026-12-09
 
 # 路线图
 
-只记里程碑、工序与依赖。需求状态看 `requirements/`，设计真相看 `design/`。
-首版范围已于 2026-11-09 确认：REQ-0001…0007 `accepted`（`history/decisions/2026-11-09-scope-baseline.md`）。2026-11-14 追加并交付：REQ-0012「全部回复的收件人与抄送预填」`delivered`（W-M2-03，任务表见本文 §W-M2-03 任务表）。2026-11-14 追加需求分析并纳入 W-M3-03：REQ-0013「列表停留自动已读」与 REQ-0014「列表键盘删除」已于 2026-11-15 交付（`SCN-0008`/`SCN-0009` `verified`、两需求 `delivered`）；设计已完成（P1 已确认并归档），任务拆分复核完成（2026-11-14），任务表见本文 §W-M3-03 任务表。2026-11-16 追加 W-M3-04 并完成交付：REQ-0015「深色阅读白底」与 REQ-0016「菜单主题切换」`delivered`；Q5/Q6/P2 已于 2026-11-16 确认（`history/decisions/2026-11-16-theme-appearance.md`），`SCN-0010`/`SCN-0011` 已由 `designed` 转 `verified`，`T-1116-01`…`T-1116-06` 已完成；任务表见 §W-M3-04。2026-11-16 追加 W-M3-05 并完成交付：REQ-0017「阅读页信封头」`delivered`、`SCN-0012` `verified`；P2（D1–D8）已于 2026-11-16 确认（`history/decisions/2026-11-16-reading-pane-headers.md`），`T-1116-07`…`T-1116-10` 已完成；任务表见 §W-M3-05。2026-11-16 另立 W-M3-06（远程图片开关并入工具栏、手动标记已读、自动已读 10→3 秒）：`REQ-0018`/`REQ-0019` `accepted`、`REQ-0013` 重开 `accepted`，`SCN-0013`/`SCN-0014`/`SCN-0008` 均 `designed`；P2（D1–D8）已于 2026-11-16 确认（`history/decisions/2026-11-16-remote-toolbar-mark-read.md`），`T-1116-11`…`T-1116-16` 于 2026-11-17 全部完成；`SCN-0008`/`SCN-0013`/`SCN-0014` 已转 `verified`、`REQ-0013`/`REQ-0018`/`REQ-0019` 已转 `delivered`（`task-spaces/20261117-064420/review.md` §7）；任务表见 §W-M3-06。2026-11-17 的 W-M3-07（界面与阅读字体大小可调）已完成交付：`REQ-0020` `delivered`、`SCN-0015` `verified`；实现提交 `2c2b1a2` + 评审回退修复 `d958da9`，`T-SCN-0015-01..04`（3 正 1 反）L1 6/6、L2 342/0、全量 275 tests / 50 suites、架构 4/4（`task-spaces/20261117-095147/review.md` §8/§12）；任务号 `T-1117-01` 为无人值守默认决策（未经人工），task-split 未产出独立任务表。2026-11-18 的 W-M3-09（撰写页收件人输入联想补全）已完成交付：`REQ-0022` `delivered`、`SCN-0017` `verified`；实现提交 `0682d4c` + 测试 `d0deaee`/`5133f5c`，`T-SCN-0017-01..04`（3 正 1 反）L1（全量 327 tests / 54 suites）、L2 56/0、架构 4/4（`task-spaces/20261118-190035/review.md` §F）；任务号 `T-1118-02` 为无人值守默认决策（未经人工），task-split 未产出独立任务表。2026-11-19 另立 W-M3-10（收件人候选行显示名宽度）：`REQ-0023` `accepted`、`SCN-0017` 已转回 `designed`，第 2 轮设计评审 **pass**（`task-spaces/20261119-164437/review2.md`，B1–B3 关闭、N1–N5 非阻塞），P3 默认确认（未经人工，`design2.md` §6.2）；任务表 `T-1119-01`…`T-1119-03` 已建（拆分记录 `task-spaces/20261119-164437/split.md`，排期提交追踪号 `T-1119-00`，不代表任务表编号）；2026-11-19 实现 `13c23fd` + 措辞 `e6a183f`，实现鉴定第 4 轮 **pass**（`task-spaces/20261119-164437/review4.md` §7）：`SCN-0017` 转 `verified`、`REQ-0023` 转 `delivered`、`T-1119-01`…`T-1119-03` 完成，W-M3-10 完成。2026-11-19 另立 W-M3-11（远程图片放行后的实际加载：运行载体 ATS 例外）：`REQ-0024` `accepted`、`SCN-0018` `designed`，设计评审 **pass**（`task-spaces/20261119-213812/review.md`，B1–B5 非阻塞），ATS 例外已**人工确认**（pass，仅加 `NSAllowsArbitraryLoadsInWebContent=true`；`doc/history/decisions/2026-11-19-remote-image-ats.md`）；任务表 `T-1119-04`/`T-1119-05` 已建（拆分记录 `task-spaces/20261119-213812/split.md`）；2026-11-19 实现 `1b86282`，实现鉴定第 4 轮 **pass**（`task-spaces/20261119-213812/review4.md` §8）：`SCN-0018` 转 `verified`、`REQ-0024` 转 `delivered`、`T-1119-04`/`T-1119-05` 完成，W-M3-11 完成；A5 真实样本冒烟仍为发布前/人工项。2026-11-20 另立 W-M3-12（HTML 正文内联图片 `cid:` 渲染）：`REQ-0025` `accepted`、`SCN-0019` `designed`，设计第 2 轮评审 **pass**（`task-spaces/20261120-111818/review2.md`，B1/B2 关闭、N1–N6 处置通过），两个 P2 additive public 面已**人工确认 pass（A）**（`doc/history/decisions/2026-11-20-inline-image-render-public-surface.md`）；任务表 `T-1120-01`…`T-1120-05` 已建（拆分记录 `task-spaces/20261120-111818/split.md`）；已完成（2026-11-20）：实现 `e848b4b`/`a61fb1b`/`c41a9db`/`72f7da1`/`97fcbec`，`T-SCN-0019-01..04`（3 正 1 反）L1+L2 全 PASS，`SCN-0019` 转 `verified`、`REQ-0025` 转 `delivered`、`T-1120-01`…`T-1120-05` 完成，W-M3-12 完成（`task-spaces/20261120-111818/review5.md` §7）；A5 真实样本冒烟仍为发布前/人工项。2026-11-20 另立并完成 W-M3-13（附件取用交互：双击打开/右键另存为）：`REQ-0026` 转 `delivered`、`SCN-0020` 转 `verified`，`T-1120-06`…`T-1120-11` 完成；实现 `220cb21`/`eeadf19`/`d932a5e`/`1d19514`/`5a4cdee`/`92c9bfc`/`3eb3e9b`，`T-SCN-0020-01..10`（3 正 1 反 + 回归/接线/质量）L1 `360/58`、L2 `83 PASS`、架构 4/4（`task-spaces/20261120-160446/test.md`/`test2.md`/`review7.md` §8）。真实右键/Control-单击、`NSSavePanel`、VoiceOver、像素级视觉验收、元素级联动与 A5 真样本冒烟仍为发布前/人工项。2026-11-21 W-M3-14（内联图片 ContentId 持久化，P1）已完成：`attachments` v11 + `Attachment.contentID` + `EASClient` 解析 `ContentId` + `InlineImageHTML.matches` 优先匹配，`T-1121-02`…`T-1121-06` 完成、`SCN-0019` 转回 `verified`、`REQ-0025` 重新交付（任务表见 §W-M3-14）。同日修复附件下载（`T-1121-01`）：`CMP-EAS.fetchAttachment` 改读 `Response/Fetch/Properties/Data`（真机取证，此前所有附件都抛 `malformedResponse`），附件请求资源预算 120s→600s（28.7MB 实测 181.55s），25MB 上限按用户决定暂缓；证据 `history/works/2026-11-21-attachment-fetch/`。2026-11-21 另增开发环境凭据文件（`T-1121-07`）：启动优先读 `~/.uumail.env`、菜单「开发 → 保存凭据到 ~/.uumail.env」显式导出（0600、明文），避免 ad-hoc 重签名后每次启动都弹钥匙串授权；决策 `history/decisions/2026-11-21-dev-dotenv-credentials.md`。 2026-11-24 追加并完成需求/场景/设计落地（W-M3-16，`REQ-0029` 日历月/周视图、`REQ-0030` 阅读页会议卡与「在日历中打开」）：两卡 `accepted`、`SCN-0024`/`SCN-0023` 落 `designed`、新组件 `CMP-SCN-CALENDAR`（`planned`）；P1 于同日逐项确认（新组件/`MailDomain` 契约/schema v12/public 视图模型/`calendar` 领域/不回填/WAL），并改为**先拆 outbox 存储**（新组件 `CMP-OUTBOX-STORE`，不调预算）；同日实现并验证：437 tests / 71 suites、架构 4/4、`make-app.sh` 成功，`SCN-0024`/`SCN-0023` `verified`、`REQ-0029`/`REQ-0030` `delivered`，任务表见 §W-M3-16；账号/文件夹拆分另立 `W-REFACTOR-02`（未立项）。2026-11-24 另立 W-M3-17（双击浮动阅读窗、就地回复与列表 30 天窗口，**需求分析完成，未开工**）：`REQ-0031`（列表双击/Enter/空格 → 单例可移动阅读浮窗，宽取阅读区、高取主窗口 85%，记住调整；工具栏回复/全部回复/转发就地切撰写；浮窗远程图片默认显示 + 顶部静态提示；打开即标已读）、`REQ-0032`（日历去掉 360×240 详情，单击选中、双击/Enter/空格弹同一浮窗，工具栏转发 + 在日历中打开）与 `REQ-0033`（列表默认显示最近 30 天、不封顶）均 `accepted`；四轮交互 13 项口径人工确认，冻结在 `history/decisions/2026-11-24-floating-reader-window.md`；影响分析：新建 `SCN-0025`/`SCN-0026`、`SCN-0024` 替换详情相关断言并重验；按引用取单封与列表时间窗口按 P1 已确认；场景分析 `task-spaces/20261124-152611/scenario-analysis.md`，任务表 `T-1124-16`…`T-1124-21` 见 §W-M3-17，定级 P2。同日设计完成（`T-1124-16`）：`SCN-0025`/`SCN-0026` 落 `designed`、`SCN-0024` 转 `designed`（去详情、选中、双击/Enter/空格打开）；窗口载体探针定 **AppKit `NSWindow`**（SwiftUI `Window` 无法在显示前应用计算尺寸），日历用 AppKit 点击捕获判单击/双击；`CMP-PRES`/`CMP-APP`/`CMP-STORE`/`CMP-SCN-READ` 增量就位，`CMP-ROOT` 零改动；探针证据 `task-spaces/20261124-152611/probe/`，R63/R68 关闭。同日实现并验证（`T-1124-17`…`T-1124-21`）：按引用取单封 + 30 天列表窗口（5k 窗口查询 0.047s）、`ReaderViewModel`/`ReaderRouter`、AppKit 浮窗与就地撰写、日历去详情并支持单击选中/双击/Enter/空格；`SCN-0025`/`SCN-0026`/`SCN-0024` 转 `verified`、`REQ-0031`/`REQ-0032`/`REQ-0033` 转 `delivered`；460 tests / 77 suites、架构 4/4、`make-app.sh` 成功；`uumail` 不得 import `Scenes`/`Observation`，因此浮窗用进程内单例 + 字符串入口（见 `CMP-APP` 实现节）。2026-11-24 另立 W-REFACTOR-03 并完成（D1 预算拆分）：`Scenes` 1306→923（新组件 `CMP-HTML`/target `HTMLSupport`）、`CMP-STORE` 1225→952（新组件 `CMP-MEETING-STORE`）、`CMP-EAS` 1513→1150（新组件 `CMP-WBXML`）、`MailboxViewModel`/`CalendarViewModel` 424→366/172；`MailDomain` 1503/800 目标未处理，登记 R77；460 tests / 77 suites、架构 4/4、`make-app.sh` 成功。2026-11-24 另立 W-REFACTOR-04 并完成（R77 会议契约解耦）：`Meeting.swift` → 新 target `MeetingDomain`（682），`MessageDelta` 与同步端口 → 新 target `SyncContract`（87），`Message` 去 `meeting`、会议随 `MessageDelta.meetings` 同事务写入、读侧改用 `ReadScene.meeting(for:)`；`MailDomain` 1503→756/800；460 tests / 77 suites、架构 4/4、`make-app.sh` 成功。
+只记里程碑、工序与依赖。需求状态看 `requirements/`，设计真相看 `design/`，执行细节看文末「历史任务表」与 `task-spaces/`。
 
-2026-11-24 追加 W-M3-18（列表默认列宽、行双击修复、浮窗默认居中、周视图小时虚线）：REQ-0034/REQ-0035/REQ-0036 `delivered`、`SCN-0027` `verified`；`SCN-0025`/`SCN-0024` 增量重验通过；461 tests / 77 suites、架构 4/4；`make-app.sh` 成功（release）。
+## 当前状态（2026-12-09）
 
-2026-11-24 追加 W-M3-19（顶部三段邮箱切换、去掉文件夹栏、发件箱 Sent Items 按需同步）：REQ-0037/REQ-0038 `delivered`、`SCN-0028`/`SCN-0029` `verified`；`Folder.isSentItems`、`syncSentOnce`/`SyncScene.refreshSent`、`selectSent`/`refreshSent` 落地；465 tests / 77 suites、架构 4/4；`make-app.sh` 成功（release，23:57 CST）；L2 证据 `task-spaces/20261125-000000-sent-nav/probe/`；真实点击/分隔条/深色视觉仍为人工项。2026-11-25 补记：真实发信 502→修正 From 后成功，服务器 Sent Items 12 封；补 REQ-0039/SCN-0030。
-
-2026-11-25 追加 W-M3-20（日历页保留两栏、左列会议邀请邮件列表）：REQ-0040 `delivered`、`SCN-0024` 增量 `verified`；`MailboxView` 改为始终一个 `NavigationSplitView`（左列按 section 切 `CalendarMailListView` / 邮件列表，右详情切 `CalendarView` / 阅读区），新增 `CalendarMailListView`/`CalendarReader`，`CalendarView` 与左列共享 `CalendarViewModel.selectedOccurrence`；`CalendarMailItem`/`invitationMails` 与 `CalendarScene.message(ref)` 落地；466 tests / 77 suites、架构 4/4；L2 真实窗口截图 `task-spaces/20261125-120000-calendar-list/calendar-list.png`（左列 44 封邀请 + 右月视图）；真实点击/双击/分隔条/深色像素为发布前人工项；`make-app.sh` 成功（release，2026-11-25 13:00 CST）。
-
-2026-11-25 追加 W-M3-21（撰写页顶栏）：按 macOS「邮件」的撰写窗口语言，把「取消 / 存草稿 / 发送」从底部左右两段改为顶栏——左侧红色关闭、标题居中、右上唯一大蓝「发送」；关闭时有改动询问「存储草稿？」（存草稿/放弃/继续编辑，默认继续编辑）。`REQ-0041` `delivered`、`SCN-0016` 增量 `verified`；只改 `Sources/uumail/ComposeView.swift`（174→186 行），`Presentation`/`Scenes`/schema/依赖/target 零改动；466 tests / 77 suites、架构 4/4；L2 探针截图 `task-spaces/20261125-220659-compose-toolbar/probe/`（900×760、480×760、225%×480）；真实点击红点/弹窗三按钮、浅色主题与 VoiceOver 为发布前人工项；`make-app.sh` 成功（release）。
-
-2026-11-26 追加 W-M3-22（主窗口顶栏分组）：用户反馈「收件箱/发件箱/日历应在左上，回复等动作在右上；空间充足时最右侧图标仍折叠；图标没有指示标签」。修复：动作组从列表列工具栏迁到窗口级 `.toolbar`，`ToolbarTooltipInstaller` 插入一个 `.flexibleSpace` 并移除搜索框前的 `.flexibleSpace`，把动作贴到右侧搜索框前（1512pt 下 x≈898..1169，七项全可见）；顺带按 label 补 `NSToolbarItem.toolTip`。另修正 `PerformanceTests` 的 30 天窗口夹具为相对时间（原固定 10 月日期在 2026-11-26 后落入窗口外，测试时间炸弹）。`REQ-0042` `delivered`、`SCN-0028` 增量 `verified`（`T-SCN-0028-05`）；只改 `Sources/uumail/{MailboxView,ToolbarTooltips}.swift` 与测试夹具；466 tests / 77 suites、架构 4/4；L2 探针 `task-spaces/20261126-210000-mail-toolbar/probe/`（1512/900 截图、帧与 tooltip、状态翻转稳定性）；真实悬停/点击与浅色主题为发布前人工项；`make-app.sh` 成功（release）。
-
-2026-11-27 追加 W-M3-23（草稿箱 tab 与就地继续编辑）：顶部切换新增第四段「草稿箱」，左列按 `updated_at` 倒序列出本机 `outbox` 中 `state='draft'` 的草稿（主题/收件人/时间），单击在右侧就地打开编辑器继续写；`存草稿`（⌘S）覆盖同一行并留在编辑器，`发送` 把同一行原子转成 `queued` 并移出草稿箱，离开 tab/切换草稿前自动保存。仅本机草稿（不同步服务器 Drafts）。`REQ-0043` `delivered`、新建 `SCN-0031` `verified`（`T-SCN-0031-01…04`）；改动 `MailDomain`（+`DraftRecord`）、`CMP-OUTBOX-STORE`、`CMP-SCN-COMPOSE`、`CMP-PRES`、`CMP-APP`（新增 `DraftListView`/`MailboxView+Drafts`/`MailboxView+Toolbar`，`ComposeView` 嵌入态）；不新增 schema/target/依赖；475 tests / 80 suites、架构 4/4；L2 探针 `task-spaces/20261127-114500-drafts-tab/probe/`（草稿列表与就地编辑器截图）；真实点击/⌘S/深浅色/ VoiceOver 为发布前人工项；`make-app.sh` 成功（release）。
-
-2026-11-27 追加 W-M3-24（草稿与服务器 Drafts 双向合并同步）：按用户确认的合并策略实现——本地草稿推送到服务器（EAS 16.1 `Sync` 在 Drafts 文件夹 `Add`/`Change`/`Delete`，MS-ASEMAIL §4.4），服务器草稿拉回本地；两边都改过的同一封草稿两份都保留（原行收服务器版，本地改动复制成新草稿并同轮上传），删除/发送已绑定草稿在本地事务里落 tombstone，离线后下一轮补删。改动：schema v13（`outbox.server_id`/`draft_hash` + `draft_tombstones`）、`DraftRecord` 绑定字段与指纹、`MailWriteGateway` 草稿写端口、`EASClient`/`EASAdapter` 草稿写命令、`SyncEngine.syncDraftsOnce()`（拉-合并-推，单飞在 `SyncScene`）、`MailboxViewModel.refreshDrafts/deleteDraft`、草稿行右键/Delete 删除与同步触发。`REQ-0044` `delivered`、`SCN-0031` 增量 `verified`（`T-SCN-0031-05`）；486 tests / 83 suites、架构 4/4；真实网关冒烟 PASS（临时库上传草稿→服务器正文可读→本地删除→服务器副本消失；写响应 SyncKey 被拒、Drafts 为空时窗口 Sync 返回 3/4 两个网关行为均已处理）；多设备/OWA 冲突合并仍为发布前人工项；`make-app.sh` 成功（release）。
-
-工序目录名沿用历史 `works/YYYY-MM-DD-<短名>/`；2026-11-14 起过程记录放工作区 `task-spaces/<run>/`，**任务表作为项目排期的一部分落在本文件**，不再只存在于某次运行的 brief 里。
+- **最新发布**：`v0.9.0`（首个公开版，2026-12-09）。GitHub Releases 提供 `.app` 下载；构建记录见 `dist/build-info.txt`。
+- **代码基线**：513 tests / 87 suites 通过；架构 4 门通过；SwiftLint 基线外 0。
+- **文档证据**：33 张场景卡中 27 张 `verified`，6 张仍是 `designed`（`SCN-0001…0006`）；46 张需求卡中 35 张 `delivered`，其余为早期核心卡的 `accepted`/`draft`。
+- **下一优先级**：① R73 场景证据收口（补 `SCN-0001…0006` 的 3 正 1 反与真机冒烟）→ ② R13 待发/失败角标 → ③ M4 延后项（`PendingOps`、`mail.lock`、Exchange 日历集合）。
+- **发布前人工项**：真实鼠标多选/批量删除、深色/225%/VoiceOver、日历像素与 `NSWorkspace`、真实改密后的重认证；详见各场景卡与发布记录。
 
 ## 里程碑
 
-| 里程碑 | 目标 | 出口判据 | 状态 |
-|---|---|---|---|
-| M0 协议探针 | 证明外网 EAS 通道可用，锁定线格式、设备身份与命令覆盖 | 命令行跑通 `OPTIONS → Provision → FolderSync → Sync → ItemOperations → SendMail`，实测状态码与能力矩阵成文 | 已完成（`history/works/2026-11-09-eas-probe/`） |
-| M1 只读客户端 | 账号接入、文件夹树、列表、正文、附件、离线缓存 | 五个只读场景（SCN-0001…0005）全部 `verified` | 进行中：账号、文件夹树、列表、正文已通；附件 02–04 未实现；场景卡待转 `verified` |
-| M2 发送与草稿 | Outbox、SendMail、回复/转发、草稿、Sent 镜像、全部回复 | send-message 场景 `verified`；离线发送可在联网后只发一次 | 进行中：Outbox 入队/冷投递/重试已实现；Sent 镜像与撰写附件未做；全部回复 `SCN-0007` `verified`（2026-11-14，T-1114-09，含真机 UI 冒烟），REQ-0012 `delivered`；其余场景卡待 `verified` |
-| M3 体验 | Ping、通知、本地搜索、错误恢复与空态 | 新邮件端到端 ≤ 60s 可见（Ping 或轮询）；搜索、通知场景 `verified`；W-M3-03 的 `SCN-0008`/`SCN-0009` `verified` | 进行中：Ping 不支持 → 5 分钟轮询；搜索与通知已落地，场景卡待 `verified`；W-M3-03 已交付（2026-11-15，T-1114-19/20 验证）：`SCN-0008`/`SCN-0009` `verified`、REQ-0013/REQ-0014 `delivered`；P1 frozen 记录与 R16 真机证据已归档；W-M3-05（阅读页信封头）已完成（2026-11-16）：`SCN-0012` `verified`、REQ-0017 `delivered`，`T-1116-07`…`T-1116-10` 完成；W-M3-06（远程开关/手动置读/3 秒）已完成（2026-11-17）：`SCN-0008`/`SCN-0013`/`SCN-0014` `verified`、`REQ-0013`/`REQ-0018`/`REQ-0019` `delivered`，`T-1116-11`…`T-1116-16` 完成；W-M3-07（界面/阅读字号）已完成（2026-11-17）：`SCN-0015` `verified`、`REQ-0020` `delivered`，`T-1117-01`（默认号，未经人工）完成；W-M3-09（撰写页收件人联想）已完成（2026-11-18）：`SCN-0017` `verified`、`REQ-0022` `delivered`，`T-1118-02`（默认号，未经人工）完成；W-M3-10（候选行显示名宽度）已完成（2026-11-19）：`SCN-0017` `verified`、`REQ-0023` `delivered`，`T-1119-01`…`T-1119-03` 完成（`task-spaces/20261119-164437/review4.md` §7）；W-M3-11（远程图片实际加载）已完成（2026-11-19）：`SCN-0018` `verified`、`REQ-0024` `delivered`，`T-1119-04`/`T-1119-05` 完成（`task-spaces/20261119-213812/review4.md` §8）；A5 发布前人工冒烟仍待办；W-M3-12（内联图片 `cid:` 渲染）已完成（2026-11-20）：`SCN-0019` `verified`、`REQ-0025` `delivered`，`T-1120-01`…`T-1120-05` 完成（`task-spaces/20261120-111818/review5.md` §7）；A5 发布前人工冒烟仍待办（任务表见 §W-M3-12）；W-M3-13（附件取用交互）已完成（2026-11-20）：`SCN-0020` `verified`、`REQ-0026` `delivered`，`T-1120-06`…`T-1120-11` 完成（`task-spaces/20261120-160446/review7.md` §8）；真实右键/`NSSavePanel`/VoiceOver/像素/元素级联动与 A5 冒烟仍待人工（任务表见 §W-M3-13） |
-| M4 加固 | 策略、限流、安全、性能 | 限流退避、缓存上限、安全审计、5k 性能基线已落 | 已完成（`history/works/2026-11-09-m4-hardening/`） |
+| 里程碑 | 范围 | 状态 |
+|---|---|---|
+| M0 协议探针 | EAS 通道、线格式、设备身份与命令覆盖 | 已完成（`history/works/2026-11-09-eas-probe/`） |
+| M1 只读客户端 | 账号接入、文件夹树、收件箱同步、列表/正文、附件、离线缓存 | 功能已完成并在真实网关使用；`SCN-0001…0005` 仍 `designed`，证据待 R73 收口 |
+| M2 发送与草稿 | Outbox、`SendMail`、回复/转发、全部回复、草稿与 Sent | 功能已完成（含服务器 Drafts 双向同步）；`SCN-0006` 仍 `designed`，证据待 R73 收口 |
+| M3 体验 | 通知、搜索、已读/删除、主题/字号、日历、浮窗、草稿箱、多选删除 | 已完成；场景卡与发布前人工项见 `design/scenarios/` |
+| M4 加固 | 限流退避、附件缓存、安全基线、5k 性能 | 基线已完成（`history/works/2026-11-09-m4-hardening/`）；`PendingOps` 等延后项见 `risks.md` |
 
 ## 工序
 
-| 工序 | 里程碑 | 依赖 | 主要组件 | 出口 |
-|---|---|---|---|---|
-| W-DOC-01 文档基线 | — | M0 结论 | 全仓 | 已完成：五态文档树成立，架构草案按实测校正（`history/works/2026-11-09-doc-baseline/`） |
-| W-M1-01 账号接入与设备身份 | M1 | W-DOC-01；REQ-0001 已 accepted | CMP-EAS、CMP-STORE | 已完成（`history/works/2026-11-09-m1-account-access/`）：协议、落库、UI 外壳；SCN-0001 待 `verified` |
-| W-M1-02 文件夹树同步 | M1 | W-M1-01 | CMP-SYNC、CMP-STORE | 已实现；SCN-0002 待 `verified` |
-| W-M1-03 收件箱增量同步 | M1 | W-M1-02 | CMP-SYNC、CMP-STORE、CMP-EAS | 已实现（随 W-M1-01 追加任务）：分页与原子提交已通；SCN-0003 待 `verified` |
-| W-M1-04 正文渲染与附件下载 | M1 | W-M1-03 | CMP-STORE、CMP-EAS、AttachmentCache | 已实现；SCN-0004、SCN-0005 待 `verified`（附件真机未验） |
-| W-M2-01 Outbox 与发信 | M2 | W-M1-04 | CMP-OUT、CMP-EAS | 已完成（无过程记录，见下）：协议、队列、撰写界面；真机自测信投递成功 |
-| W-M2-02 回复/转发与草稿 | M2 | W-M2-01 | CMP-OUT、CMP-STORE | 已实现（无过程记录，见下）；回复/转发复用 `SCN-0006`，草稿无场景卡 |
-| W-M2-03 全部回复与抄送预填 | M2 | W-M2-02；REQ-0012 `delivered` | CMP-EAS、CMP-DOMAIN、CMP-EASADAPTER、CMP-STORE、CMP-SCN-COMPOSE、CMP-PRES、CMP-APP | 已完成（2026-11-14）：`T-1114-02`…`T-1114-08` 落地 Cc 采集、领域/存储、`replyAllSeed`、视图模型与工具栏；`T-1114-09` 验证 3 正 1 反全绿，`SCN-0007` 转 `verified`、REQ-0012 转 `delivered`；全量 182 tests / 38 suites、架构 4 门过；真机 UI 冒烟已完成（本地录制网关，未向真实邮箱投递）。任务表见本文 §W-M2-03 任务表 |
-| W-M3-01 Ping 与通知 | M3 | W-M2-01 | CMP-SYNC、通知策略 | Ping 实测不支持 → 轮询；通知已落地（无过程记录，无独立场景卡） |
-| W-M3-02 本地搜索 | M3 | W-M1-03 | CMP-STORE | 已实现（无过程记录，无独立场景卡）；FTS 不扫正文列 |
-| W-M3-03 列表已读与键盘删除 | M3 | W-M1-04；REQ-0013/0014 已 delivered | CMP-PRES、CMP-APP、CMP-SCN-READ、CMP-SYNC、CMP-STORE、CMP-DOMAIN、CMP-EAS、CMP-EASADAPTER、CMP-ROOT | 已完成（2026-11-15）：设计完成（2026-11-14，T-1114-10 第 2 轮）；实现完成（2026-11-14，T-1114-11…18/21）：写端口、EAS 写命令、适配器、存储提交、FIFO 门、场景编排、计时/删除/视图接线落地；`T-1114-19`/`T-1114-20` 验证 8/8 例子全绿，`SCN-0008`/`SCN-0009` 转 `verified`、REQ-0013/REQ-0014 转 `delivered`；全量 239 tests / 44 suites×2、架构 4 门过；P1 frozen 记录与 R16 真机证据已归档，写响应 `MoreAvailable`/前台信号按实测修订；任务表见本文 §W-M3-03 任务表 |
-| W-M3-04 菜单主题与深色阅读白底 | M3 | W-M3-03；REQ-0015/0016 `delivered`；Q5/Q6/P2 已确认 | CMP-APP、CMP-PRES | 已完成（2026-11-16）：Q5 A + Q6 A + P2 确认（`history/decisions/2026-11-16-theme-appearance.md`）；`SCN-0010`/`SCN-0011` 落卡 `designed` 后转 `verified`；`ThemePreferenceStoreTests` 5 例、`AppearanceProbe`/`ThemeProbe`、全量 244 tests / 45 suites 与架构 4 门通过；REQ-0015/REQ-0016 已转 `delivered`；任务表见本文 §W-M3-04 任务表 |
-| W-M3-05 阅读页信封头 | M3 | W-M3-04；REQ-0017 `delivered`；SCN-0012 `verified`；P2（D1–D8）已确认（`history/decisions/2026-11-16-reading-pane-headers.md`） | CMP-PRES、CMP-APP | 已完成（2026-11-16）：`T-1116-07`（P2 确认门）已落盘，`T-1116-08`→`T-1116-09` 实现完成，`T-1116-10` 验证通过；出口达成：`SCN-0012` `verified`、`REQ-0017` `delivered`、`T-1116-07`…`T-1116-10` 完成；任务表见本文 §W-M3-05 任务表 |
-| W-M3-06 远程开关归位、手动置读与 3 秒自动已读 | M3 | W-M3-05；REQ-0013/REQ-0018/REQ-0019 `delivered`；SCN-0008/SCN-0013/SCN-0014 `verified`；P2（D1–D8）已确认（`history/decisions/2026-11-16-remote-toolbar-mark-read.md`） | CMP-PRES、CMP-APP | 已完成（2026-11-17）：确认门 `T-1116-11` 于 2026-11-16 落盘，`T-1116-12`/`T-1116-13` 实现完成，`T-1116-14`…`T-1116-16` 逐例验证通过（12/12 例子）；全量 269 tests / 49 suites、架构 4 门、三份 L2 探针 32/5/16 通过；`SCN-0008`/`SCN-0013`/`SCN-0014` 转 `verified`、`REQ-0013`/`REQ-0018`/`REQ-0019` 转 `delivered`；任务表见本文 §W-M3-06 |
-| W-M3-07 界面与阅读字体大小可调 | M3 | 代码基线 `4ae0108`；REQ-0020 `delivered`；SCN-0015 `verified`；设计 `task-spaces/20261117-071134/design.md`（第 2 轮） | CMP-PRES、CMP-APP | 已完成（2026-11-17）：实现 `2c2b1a2` + 评审回退修复 `d958da9`（`ComposeView` 100% 恒等、`EmptyState` 语义基值）；`T-SCN-0015-01..04`（3 正 1 反）L1 6/6、L2 342/0（`fontsize-web` 38 PASS，含 R40 图片/表格 8 条）、全量 275 tests / 50 suites、架构 4/4；`SCN-0015` 转 `verified`、`REQ-0020` 转 `delivered`（`task-spaces/20261117-095147/review.md` §8/§12）；`T-1117-01` 为无人值守默认任务号（未经人工），task-split 未产出独立任务表 |
-| W-M3-08 HTML 回复撰写 | M3 | W-M3-07；REQ-0021 `delivered`；SCN-0016 `verified`；P2（D1–D8）已登记（`history/decisions/2026-11-17-html-compose.md`） | CMP-DOMAIN、CMP-STORE、CMP-OUT、CMP-SCN-COMPOSE、CMP-PRES、CMP-APP | 已完成（2026-11-17）：`T-1117-20`…`T-1117-27`；`Draft/OutboxItem.bodyHTML`、outbox v10 `body_html`、`multipart/alternative`、全宽 HTML 引文、`ComposeDocument`、WKWebView 编辑器/格式栏/取消确认/sheet 等宽落地；`SCN-0016` 转 `verified`、`REQ-0021` 转 `delivered`；全量 292 tests / 51 suites、架构 4 门；真实 App UI 冒烟 sheet 1441pt = detail 1440pt；任务表见本文 §W-M3-08 任务表 |
-| W-M3-09 收件人输入联想补全 | M3 | W-M3-08；REQ-0022 `delivered`；SCN-0017 `verified`；P1 默认确认（未经人工，`history/decisions/2026-11-18-recipient-autocomplete.md`） | CMP-DOMAIN、CMP-SCN-COMPOSE、CMP-PRES、CMP-APP | 已完成（2026-11-18）：设计完成（2026-11-18）后实现 `0682d4c` + 测试 `d0deaee`/`5133f5c`；`T-SCN-0017-01..04`（3 正 1 反）T-01/02/04 L1、T-03 L2 `56 PASS / 0 FAIL`；全量 `327 tests / 54 suites`、依赖场景定向 `91 tests / 11 suites`、架构 4/4；`SCN-0017` 转 `verified`、`REQ-0022` 转 `delivered`（`task-spaces/20261118-190035/review.md` §F）；`T-1118-02` 为无人值守默认任务号（未经人工），task-split 未产出独立任务表 |
-| W-M3-10 收件人候选行显示名宽度 | M3 | W-M3-09；REQ-0023 `delivered`；SCN-0017 `verified`；设计 `task-spaces/20261119-164437/design2.md`（第 2 轮，评审 pass）；P3 默认确认（未经人工，`design2.md` §6.2） | CMP-APP | 已完成（2026-11-19）：实现 `13c23fd` + 措辞 `e6a183f`；生产源 L2 主探针 147/0（20/21 次；干净重跑与记录逐字节一致，1/21 次仅 N9 环境断言）+ 补充 16/16、全量 327/54、依赖回归 72/7、架构 4/4；`SCN-0017` 转 `verified`、`REQ-0023` 转 `delivered`（`task-spaces/20261119-164437/review4.md` §7）。任务表见本文 §W-M3-10 任务表 |
-| W-M3-11 远程图片实际加载（运行载体 ATS 例外） | M3 | W-M3-06；REQ-0024 `delivered`；SCN-0018 `verified`；设计 `task-spaces/20261119-213812/design.md`（评审 pass）；ATS 例外人工确认（2026-11-19 pass，`history/decisions/2026-11-19-remote-image-ats.md`） | CMP-APP（运行载体：`Resources/Info.plist` + `Scripts/make-app.sh`） | 已完成（2026-11-19）：实现 `1b86282`（`Resources/Info.plist` + `Scripts/make-app.sh` 单一来源）；`T-1119-04`/`T-1119-05` 完成；`T-SCN-0018-01..03` L1+L2 全 PASS（动态开→关、无 ATS 负控制、`data:` 正控制、URLSession 仍受限），独立复跑与快照哈希一致；全量 327/54、架构 4/4（`test.md`/`test2.md`/`review4.md`）；`SCN-0018` 转 `verified`、`REQ-0024` 转 `delivered`；A5 发布前人工冒烟仍待办。任务表见本文 §W-M3-11 任务表 |
-| W-M3-12 HTML 正文内联图片（`cid:`）渲染 | M3 | W-M1-04；REQ-0025 `delivered`；SCN-0019 `verified`；设计 `task-spaces/20261120-111818/design2.md`（第 2 轮，`review2.md` **pass**）；两个 P2 additive public 面人工确认 A（2026-11-20，`history/decisions/2026-11-20-inline-image-render-public-surface.md`） | CMP-SCN-READ、CMP-PRES、CMP-APP | 已完成（2026-11-20）：实现 `e848b4b`/`a61fb1b`/`c41a9db`/`72f7da1`/`97fcbec`；`T-SCN-0019-01..04`（3 正 1 反）L1+L2 全 PASS，全量 347/57、架构 4/4、六场景回归不退化；`SCN-0019`→`verified`、`REQ-0025`→`delivered`（`task-spaces/20261120-111818/review5.md` §7）。任务表见本文 §W-M3-12 |
-| W-M3-13 附件取用交互（双击打开、右键另存为） | M3 | W-M1-04；REQ-0026 `delivered`；SCN-0020 `verified`；设计 `task-spaces/20261120-160446/design3.md`（第 3 轮，`review3.md` **pass**）；G1 public 面人工确认 A（2026-11-20，`history/decisions/2026-11-20-attachment-error-surface.md`） | CMP-PRES、CMP-APP | 已完成（2026-11-20）：实现 `220cb21`…`3eb3e9b`（7 commit）；`T-SCN-0020-01..10`（3 正 1 反）L1 `360/58`、L2 `83 PASS`、架构 4/4；`SCN-0020`→`verified`、`REQ-0026`→`delivered`（`task-spaces/20261120-160446/review7.md` §8）；`Scenes`/`Composition`/`MailDomain`/`MailStore`/`Package.swift` 零改动；真实右键/`NSSavePanel`/VoiceOver/像素/元素级联动与 A5 冒烟仍为发布前/人工项。任务表见本文 §W-M3-13 |
-| W-M3-16 日历视图与会议卡 | M3 | W-M3-15；REQ-0029/REQ-0030 `delivered`；SCN-0024/SCN-0023 `verified`；P1 已确认（2026-11-24，含 outbox 拆分与 WAL） | CMP-STORE、CMP-OUTBOX-STORE、CMP-EAS、CMP-DOMAIN、CMP-EASADAPTER、CMP-SCN-CALENDAR、CMP-PRES、CMP-APP、CMP-ROOT | 已完成（2026-11-24）：`T-1124-03`…`T-1124-15` 全部完成；437 tests / 71 suites、架构 4/4、`make-app.sh` 成功；两场景 `verified`、两需求 `delivered`；视觉与 `NSWorkspace` 冒烟登记为发布前人工项 |
-| W-M3-17 双击浮动阅读窗、就地回复与列表 30 天窗口 | M3 | W-M3-16；REQ-0031/REQ-0032/REQ-0033 `accepted`；SCN-0025/SCN-0026/SCN-0024 均 `designed`；13 项口径已人工确认（2026-11-24，四轮交互），口径见 `history/decisions/2026-11-24-floating-reader-window.md` | CMP-STORE、CMP-SCN-READ、CMP-PRES、CMP-APP（CMP-ROOT 零改动） | 已完成（2026-11-24）：`T-1124-17`…`T-1124-21` 全部完成；`SCN-0025`/`SCN-0026`/`SCN-0024` 转 `verified`，三需求 `delivered`；460 tests / 77 suites、架构 4/4、`make-app.sh` 成功；5k 时间窗查询 0.047s；发布前人工冒烟项（真实拖动/缩放/多屏、撰写关闭确认、日历真实双击）已登记；任务表见 §W-M3-17 |
-| W-M3-18 列表列宽、行双击、浮窗居中与周视图小时线 | M3 | W-M3-17；REQ-0034/REQ-0035/REQ-0036 `delivered`；SCN-0027 `verified`；SCN-0025/SCN-0024 增量重验 | CMP-APP、CMP-PRES | 已完成（2026-11-24）：`T-1124-22`…`T-1124-27` 完成；REQ-0034/REQ-0035/REQ-0036 转 `delivered`、`SCN-0027` 转 `verified`；`SCN-0025`/`SCN-0024` 增量重验通过；461 tests / 77 suites、架构 4/4；`make-app.sh` 成功（release） |
-| W-M3-19 顶部三段切换与发件箱 Sent Items | M3 | W-M3-18；REQ-0037/REQ-0038/REQ-0039 `delivered`；SCN-0028/SCN-0029/SCN-0030 `verified` | CMP-APP、CMP-PRES、CMP-SYNC、CMP-DOMAIN | 已完成（2026-11-24）：去掉文件夹侧栏，窗口 toolbar `.navigation` 位放「收件箱/发件箱/日历」segmented Picker，邮件页两栏 `NavigationSplitView`、日历占满内容区；`Folder.isSentItems`、`syncSentOnce`/`SyncScene.refreshSent`、`selectSent`/`refreshSent` 落地；465 tests / 77 suites、架构 4/4、`make-app.sh` 成功（release）；REQ-0039 补账号邮箱地址与已存账号迁移（2026-11-25，465 tests / 77 suites）；真实发信 2026-11-25：错误 From 502 → 修正地址后成功，`uumailctl sync-sent` 从服务器 Sent Items 拉到 12 封（含测试信）；真实点击/分隔条/深色视觉待人工 |
-| W-M3-20 日历页两栏与邀请邮件列表 | M3 | W-M3-19；REQ-0040 `delivered`；SCN-0024 增量 `verified` | CMP-APP、CMP-PRES、CMP-SCN-CALENDAR | 已完成（2026-11-25）：日历页与邮件页共用同一个 `NavigationSplitView`，左列 `CalendarMailListView` 按 `(folderID, serverID)` 去重展示邀请邮件、右列 `CalendarView`；`CalendarReader` 统一列表/日历块的浮窗打开入口，`selectedOccurrence` 为唯一选中；`CalendarMailItem`/`invitationMails`、`CalendarScene.message(ref)` 落地；466 tests / 77 suites、架构 4/4；L2 截图 `task-spaces/20261125-120000-calendar-list/calendar-list.png`；`make-app.sh` 成功（release，2026-11-25 13:00 CST）；真实点击/双击/分隔条/深色视觉待人工 |
-| W-M3-21 撰写页顶栏：发送置顶与关闭存草稿 | M3 | W-M3-20；REQ-0041 `delivered`；SCN-0016 增量 `verified` | CMP-APP（`ComposeView.swift`） | 已完成（2026-11-25）：顶栏左侧红色关闭、标题居中、右上唯一 `borderedProminent` 大蓝「发送」；底栏与旧 `xmark` 删除；状态文本改顶栏下独立一行；关闭时 `hasEdits` 弹「存储草稿？/存草稿/放弃/继续编辑」；466 tests / 77 suites、架构 4/4；L2 探针 900/480/225% 截图；`make-app.sh` 成功（release）；真实点击与像素验收待人工。任务表见 §W-M3-21 |
-| W-M3-22 主窗口顶栏分组（动作贴右 + tooltip） | M3 | W-M3-21；REQ-0042 `delivered`；SCN-0028 增量 `verified` | CMP-APP（`MailboxView.swift`、`ToolbarTooltips.swift`） | 已完成（2026-11-26）：动作组迁到窗口级 `.toolbar`，安装器插入 `.flexibleSpace` 并移除搜索前多余 `.flexibleSpace`，1512pt 下贴住搜索框（x≈898..1169）、七项全可见；按 label 补 `NSToolbarItem.toolTip`；900pt 最小宽允许溢出；466 tests / 77 suites、架构 4/4；L2 探针 1512/900 截图与稳定性；`make-app.sh` 成功（release）；真实悬停/点击与浅色主题待人工。任务表见 §W-M3-22 |
-| W-M3-23 草稿箱 tab 与就地继续编辑 | M3 | W-M3-22；REQ-0043 `delivered`；SCN-0031 `verified` | CMP-DOMAIN、CMP-OUTBOX-STORE、CMP-SCN-COMPOSE、CMP-PRES、CMP-APP | 已完成（2026-11-27）：四段切换 + 草稿列表 + 右侧原地编辑器；「存草稿」覆盖同行并留在编辑器，「发送」把同行转 queued；离开自动保存；仅本机草稿。475 tests / 80 suites、架构 4/4；L2 截图 `task-spaces/20261127-114500-drafts-tab/probe/`；`make-app.sh` 成功（release）；真实点击/⌘S/像素/VoiceOver 待人工。任务表见 §W-M3-23 |
-| W-M3-24 草稿与服务器 Drafts 双向合并同步 | M3 | W-M3-23；REQ-0044 `delivered`；SCN-0031 增量 `verified` | CMP-DOMAIN、CMP-OUTBOX-STORE、CMP-SYNC-CONTRACT、CMP-EAS、CMP-EASADAPTER、CMP-SYNC、CMP-SCN-COMPOSE、CMP-PRES、CMP-APP | 已完成（2026-11-27）：拉取绑定、上传绑定、冲突两份都留、删除/发送 tombstone、单飞与触发；schema v13；486 tests / 83 suites、架构 4/4；真实网关冒烟 PASS（临时库）；多设备冲突合并待人工。任务表见 §W-M3-24 |
-| W-REFACTOR-03 预算拆分（R45/R70/R71/R72） | —（结构） | W-M3-17；D1 拍板「不上调预算，先拆分」 | CMP-HTML（新 target `HTMLSupport`）、CMP-MEETING-STORE、CMP-WBXML、CMP-PRES、CMP-APP | 已完成（2026-11-24）：`Scenes` 1306→923（新组件 `CMP-HTML` 391）；`CMP-STORE` 1225→952（新组件 `CMP-MEETING-STORE` 287）；`CMP-EAS` 1513→1150（新组件 `CMP-WBXML` 363）；`MailboxViewModel` 424→366、`CalendarViewModel` 424→172（+`CalendarProjection` 254）；`CMP-APP` 各文件 ≤300；`MailDomain` 1503/800 目标未处理，登记 R77；460 tests / 77 suites、架构 4/4、`make-app.sh` 成功 |
-| W-REFACTOR-04 会议契约与同步契约解耦（R77） | —（结构） | W-REFACTOR-03；R77；用户拍板「彻底重构（`Message` 不再携会议）」 | CMP-MEETING-DOMAIN（新 target `MeetingDomain`）、CMP-SYNC-CONTRACT（新 target `SyncContract`）、CMP-DOMAIN、CMP-STORE、CMP-EASADAPTER、CMP-SCN-READ、CMP-PRES | 已完成（2026-11-24）：`MailDomain` 1503→**756/800**；`MeetingDomain` 682/800；`SyncContract` 87/400；`Message` 去 `meeting`、会议随 `MessageDelta.meetings` 同事务写入；读侧 `ReadScene.meeting(for:)`；460 tests / 77 suites、架构 4/4、`make-app.sh` 成功 |
-| W-REFACTOR-02 账号与文件夹存储拆分 | —（结构） | 计划；`sync_state` 事务边界需先设计 | CMP-STORE（拆分后新组件另定） | 未立项：把 accounts/folders/sync_state 从 `MailStore` 拆出前，先设计「批次与 key 同事务」「`applyFolderSnapshot` 文件夹+key 同事务」「`discardAccount` 空账号检查」三条不变量的边界；不在 W-M3-16 夹带 |
-| W-M3-25 候选行姓名 cell 宽度 | M3 | W-M3-10；REQ-0023 补验；SCN-0017 | CMP-APP | 已完成（2026-11-30，T-1130-01）：三字姓名仍截断的根因是列宽用 `intrinsicContentSize` 而非 AppKit `cellSize`；加 `nameCellGuard=6` 后 100%/120%×200–505 均完整，15 字名 120%×505 完整；全量 486 tests / 83 suites、架构 4/4；证据 `task-spaces/20261130-0015-name-cell-clip/` |
-| W-M3-26 大正文转发卡死 | M3 | W-M3-25；SCN-0016 增量；REQ-0021 | CMP-HTML | 已完成（2026-11-30，T-1130-02）：`HTMLText.plainText` 实体/标签处理线性化；2 MB 正文 `plainText` 由 >15s 降至 0.54s，转发种子约 1.2s；新增 `HTMLSupportTests/HTMLTextTests.largeBodyIsLinear`；488 tests / 84 suites、架构 4/4；证据 `task-spaces/20261130-0030-forward-hang/` |
-| W-M3-28 列表多选与 Backspace 批量删除 | M3 | W-M3-26；REQ-0046 `delivered`；SCN-0033 `verified`；三项交互 2026-12-09 人工确认 | CMP-PRES、CMP-APP | 已完成（2026-12-09，T-1209-01…05）：⌘/⇧ 多选、主选中阅读区、批量 Backspace 逐封删除、首败即停与失败重试；`selectedListKeys`/`setSelection`/`toggleSelection`/`extendSelection` 落地；`SCN-0009` 单封回归；513 tests / 87 suites、架构 4/4、lint 基线外 0；`make-app.sh` 成功；证据 `task-spaces/20261209-090000-multi-select-delete/` |
-| W-SCN-REFACTOR 场景收口与分层重构 | M1/M2/M3 结构前置 | W-DOC-01、M4 结论 | 全仓 | 已完成（`history/works/2026-11-10-scene-refactor/`）：4 场景、9 库 + 2 可执行、159 测试、4 架构门 |
+### 在飞 / 待办
 
-### W-SCN-REFACTOR 场景收口与分层重构（2026-11-14 完成）
+| 事项 | 里程碑 | 依赖 | 下一步 |
+|---|---|---|---|
+| R73 核心场景证据收口 | M1/M2 | 功能已交付 | 补 `SCN-0001…0006` 的 3 正 1 反与人工冒烟，逐张转 `verified`；不改功能 |
+| R13 outbox 待发/失败角标 | M3 | W-M3-17 已完成 | 列表/状态栏显示 pending/failed 数；见 `risks.md` R13 |
+| M4 延后项 | M4 | 各设计门 | `PendingOps`（P1）、`mail.lock` 进程租约、Exchange 日历集合（新需求）；见 `open-questions.md` |
+| W-REFACTOR-02 账号/文件夹存储拆分 | — | 三条事务不变量先设计 | 未立项；不夹带进其它工序 |
 
-结构收口已完成并归档（`history/works/2026-11-10-scene-refactor/`）。当前组件/target 状态：
+### 已完成（索引）
 
-- 9 个库 target（`MailDomain`、`MailStore`、`SyncEngine`、`Outbox`、`EASClient`、`EASAdapter`、`Scenes`、`Presentation`、`Composition`）+ 2 个可执行 target（`uumail`、`uumailctl`）；`AppServices` 退役。
-- 4 个场景类收口每条业务流：`AccountSetupScene`、`SyncScene`、`ReadScene`、`ComposeScene`；视图只绑定薄视图模型。
-- 发信改为「入队即返回 + `Outbox` 冷投递」；outbox schema v8（租约 + 退避 + 显式状态）。
-- 最终验证：159 tests / 37 suites 全绿；`Scripts/check-architecture.sh` 4 门全过；`AppComposition` 180 行。
+- **文档与结构**：W-DOC-01、W-SCN-REFACTOR、W-REFACTOR-03、W-REFACTOR-04（见 `history/works/` 与文末任务表）。
+- **M1**：W-M1-01 账号接入（`history/works/2026-11-09-m1-account-access/`）、W-M1-02 文件夹树、W-M1-03 收件箱同步、W-M1-04 正文/附件（功能已完成；场景证据归 R73）。
+- **M2**：W-M2-01 Outbox/发信、W-M2-02 回复/转发/草稿、W-M2-03 全部回复（任务表见 §W-M2-03）。
+- **M3**：W-M3-01 Ping/通知、W-M3-02 本地搜索、W-M3-03 已读/删除、W-M3-04 主题、W-M3-05 信封头、W-M3-06 远程开关/手动置读、W-M3-07 字号、W-M3-08 HTML 回复、W-M3-09 收件人联想、W-M3-10 候选宽度、W-M3-11 ATS、W-M3-12 内联图、W-M3-13 附件交互、W-M3-14 ContentId、W-M3-15 宽表/附件条、W-M3-16 日历、W-M3-17 浮窗、W-M3-18 列宽/双击、W-M3-19 顶部切换/Sent、W-M3-20 日历两栏、W-M3-21 撰写顶栏、W-M3-22 顶栏分组、W-M3-23 草稿箱、W-M3-24 草稿同步、W-M3-25 姓名宽度、W-M3-26 转发卡死、W-M3-27 重认证、W-M3-28 多选删除。
+  - 每项的组件、依赖、实现/验证与任务表：见文末对应 `§W-M3-xx` 节；过程记录在 `task-spaces/`。
 
-结构收口**不等于功能里程碑完成**：M1/M2/M3 的出口仍看场景卡 `verified`。当前仍缺：真机冒烟（`uumailctl diagnose/sync/send`、App live bootstrap）、附件 25MB/续传/名称回退、已读回写/键盘删除（已设计，待实现）、Sent 镜像、outbox UI 角标、`PendingOps`。
+## 历史任务表（只读）
 
-## 过程记录缺口（2026-11-13 登记）
+以下为 2026-11-14…2026-12-09 的工序执行记录，保留 `T-` / `SCN-` 标识与锚点供追溯；新工序的任务表放 `task-spaces/<run>/`，不再追加到这里。
+
+### 过程记录缺口（2026-11-13 登记）
 
 以下工序已在代码与设计真相里落地，但**没有 `works/` 目录、`brief.md`、`result.md` 与评审记录**；只能按提交追溯，不补造事后记录：
 
@@ -103,7 +64,7 @@ updated: 2026-12-09
 
 这四条当时的任务号只留在 commit message（`T-1109-17`、`T-1109-18`、`T-M4-01..05`、`T-M2-verify`）里，没有 brief 任务表与验收记录，补记也无从核对验收标准；故只登记缺口，不补造 result。下一次同类改动按批次纪律从 `brief.md` 起建目录。
 
-## W-M2-03 任务表（全部回复与抄送预填）
+### W-M2-03 任务表（全部回复与抄送预填）
 
 来源：`REQ-0012`（`delivered`）、`SCN-0007`（`verified`）、`design/components/CMP-*` 设计增量。设计冻结于 2026-11-14，实现须先过 P1 人工确认门。
 
@@ -121,7 +82,7 @@ updated: 2026-12-09
 
 并行关系：`T-1114-02` 与 `T-1114-03` 可并行；之后 `T-1114-04`、`T-1114-05`、`T-1114-06` 分属三个组件可并行。
 
-## W-M3-03 任务表（列表已读与键盘删除）
+### W-M3-03 任务表（列表已读与键盘删除）
 
 来源：`REQ-0013`/`REQ-0014`（2026-11-14 为 `accepted`，2026-11-15 已转 `delivered`）、`SCN-0008`/`SCN-0009`（2026-11-14 为 `designed`，2026-11-15 已转 `verified`）、`design/components/CMP-*` 设计增量。设计提案于 2026-11-14 完成第 2 轮修订（按评审 B1–B4）。实现节点于 2026-11-14 完成 T-1114-11…18/21 并提交；同日回退重跑补齐 **P1 frozen 记录**（`doc/history/decisions/2026-11-14-mail-write-path.md`）与 **R16 真机证据**（写命令被接受、返回新 key、删除进入「已删除邮件」、not-found 成功），并按实测修订写响应 `MoreAvailable` 语义与前台信号来源。
 
@@ -171,7 +132,7 @@ change 共同出口：`./Scripts/swiftw test` 全量绿（或过滤对应 target
 
 P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-path.md`（`frozen`，2026-11-14；确认来源与范围见文首）。记录包含：写端口全链路非可选与测试替身、T-1114-15/16 的 `CMP-ROOT` 仅装配例外与 WIP 处置、场景扇出 1–2→1–3（含窄 `SyncWriting` 替代方案 F）、**T-1114-11/14 的「契约与唯一生产遵循同批」边界**，以及 R16 真机带来的写响应 `MoreAvailable`/not-found/前台信号三项修订。R16 探针证据在 `task-spaces/20261114-232232/evidence/`，不写入本表。
 
-## W-M3-04 任务表（菜单主题与深色阅读白底）
+### W-M3-04 任务表（菜单主题与深色阅读白底）
 
 来源：`REQ-0015`/`REQ-0016`（`delivered`）、`SCN-0010`/`SCN-0011`（2026-11-16 落卡 `designed` 后转 `verified`）、`design/components/CMP-APP/spec.md` 与 `CMP-PRES/spec.md` §设计增量、确认记录 `history/decisions/2026-11-16-theme-appearance.md`。
 
@@ -205,7 +166,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 
 装载纪律：单任务 ≤2,000 行；若实现时发现必须跨第二个组件/契约或装载超限，先停下按批次纪律重拆，不静默扩大。本批 change 的出口另要求更新对应 `doc/design/components/<CMP>/spec.md` 的实现进度；未更新规格不算完成。
 
-## W-M3-05 任务表（阅读页信封头）
+### W-M3-05 任务表（阅读页信封头）
 
 来源：`REQ-0017`（`delivered`）、`SCN-0012`（`verified`）、`REQ-0004` 的 2026-11-16 归属澄清、`design/components/CMP-PRES/spec.md` 与 `CMP-APP/spec.md` §设计增量：阅读页信封头、设计评审 `task-spaces/20261116-212545/review.md`（pass，N1–N7）、拆分记录 `task-spaces/20261116-212545/split.md`。
 
@@ -248,7 +209,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 
 装载纪律：单任务 ≤2,000 行；若实现时发现必须跨第二个组件/契约或装载超限，先停下按批次纪律重拆，不静默扩大。所有任务另读 `doc/design/architecture.md` §2/§3 的相关段落（约 100 行）并核对依赖方向未变。
 
-## W-M3-06 任务表（远程开关归位、手动置读与 3 秒自动已读）
+### W-M3-06 任务表（远程开关归位、手动置读与 3 秒自动已读）
 
 来源：`REQ-0018`/`REQ-0019`（`delivered`）、`REQ-0013`（`delivered`，重开后转回）、`SCN-0013`/`SCN-0014`（`verified`）、`SCN-0008`（按 3 秒修订后 `verified`）、`design/components/CMP-PRES`/`CMP-APP`/`CMP-SCN-READ` §2026-11-16 设计增量、设计 `task-spaces/20261116-223645/design.md`（第 2 轮）与评审 `task-spaces/20261116-223645/review.md`（pass，N1–N9）、拆分记录 `task-spaces/20261116-223645/split.md`；完成记录 `task-spaces/20261117-064420/review.md`（pass）与 `test.md`。
 
@@ -298,7 +259,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 装载纪律：单任务 ≤2,000 行；若实现时发现必须跨第二个组件/契约或装载超限，先停下按批次纪律重拆，不静默扩大。所有 change 另读 `doc/design/architecture.md` §2/§3 的相关段落（约 100 行）并核对依赖方向未变。
 
 
-## W-M3-08 任务表（HTML 回复撰写）
+### W-M3-08 任务表（HTML 回复撰写）
 
 来源：`REQ-0021`（`delivered`）、`SCN-0016`（`verified`）、`history/decisions/2026-11-17-html-compose.md`（D1–D8）、`design/components/{CMP-DOMAIN,CMP-STORE,CMP-OUT,CMP-SCN-COMPOSE,CMP-PRES,CMP-APP}/spec.md` §2026-11-17 增量。
 
@@ -317,7 +278,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 
 边界：`T-1117-21`…`26` 各自只改一个组件；`T-1117-27` 只补测试/证据，不改产品代码。回退 = 按提交反向回退；schema 为 additive，回退后旧行 `body_html` 列保留但代码不读，下一次正常迁移可继续；不删除用户邮件数据。
 
-## W-M3-09 设计状态（收件人输入联想补全，2026-11-18）
+### W-M3-09 设计状态（收件人输入联想补全，2026-11-18）
 
 来源：`REQ-0022`（`delivered`）、`SCN-0017`（`verified`）、`history/decisions/2026-11-18-recipient-autocomplete.md`（D1–D10，P1 默认确认，未经人工）、`history/decisions/2026-11-18-recipient-autocomplete-design-addendum.md`（A1–A6 复核增补，默认确认，未经人工）、`design/components/{CMP-DOMAIN,CMP-STORE,CMP-SCN-COMPOSE,CMP-PRES,CMP-APP}/spec.md` §2026-11-18 增量。
 
@@ -329,7 +290,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 
 **实现与验证（2026-11-18，run `20261118-190035`）**：实现 `0682d4c`（10 个 `Sources/` 文件）+ 测试 `d0deaee`/`5133f5c`（6 个 `Tests/` 文件，生产源未变）；`T-SCN-0017-01..04`（3 正 1 反）通过（T-01/02/04 L1；T-03 L2 `56 PASS / 0 FAIL`）；全量 `327 tests / 54 suites`、依赖场景定向 `91 tests / 11 suites`、架构 4/4；`SCN-0017` 转 `verified`、`REQ-0022` 转 `delivered`（`task-spaces/20261118-190035/review.md` §F）。**`task-split` 欠账保留**：`T-1118-02` 为无人值守默认任务号（未经人工），未建独立任务表；本节不补任务表，也不把 `T-1118-02` 写成有序任务卡。
 
-## W-M3-10 任务表（收件人候选行显示名宽度）
+### W-M3-10 任务表（收件人候选行显示名宽度）
 
 来源：`REQ-0023`（`delivered`）、`SCN-0017`（`verified`；2026-11-19 因显示宽度增量从 `verified` 转回 `designed`，完成重验后转回 `verified`）、`task-spaces/20261119-164437/design2.md`（第 2 轮设计）、`task-spaces/20261119-164437/review2.md`（**pass**；B1–B3 关闭、N1–N5 非阻塞建议）、`doc/design/components/CMP-APP/spec.md` §设计增量：候选行显示名的可读宽度（`:243-253`）、`doc/design/architecture.md` §1 收件人输入联想行（`:38`）、拆分记录 `task-spaces/20261119-164437/split.md`。
 
@@ -373,7 +334,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 
 装载纪律：单任务 ≤2,000 行；若 `T-1119-01` 因探针重建超限，先停下按批次纪律重拆（不得删 T-03 断言），或回设计改测试载体；所有 change 另读 `doc/design/architecture.md` §2/§3 的相关段落（约 100 行）并核对依赖方向未变。
 
-## W-M3-11 任务表（远程图片放行后的实际加载：ATS 运行载体）
+### W-M3-11 任务表（远程图片放行后的实际加载：ATS 运行载体）
 
 来源：`REQ-0024`（`delivered`）、`SCN-0018`（`verified`）、`task-spaces/20261119-213812/design.md`（第 1 轮）、`task-spaces/20261119-213812/review.md`（**pass**；B1–B5 非阻塞建议）、`doc/design/components/CMP-APP/spec.md` §设计增量：远程图片实际加载的运行载体 ATS 例外（`:256-269`）、`doc/design/scenarios/mail/read/remote-image-load/scenario.md`（`T-SCN-0018-01..03`）、决策记录 `doc/history/decisions/2026-11-19-remote-image-ats.md`（人工确认 pass）、拆分记录 `task-spaces/20261119-213812/split.md`。
 
@@ -414,7 +375,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 
 装载纪律：单任务 ≤2,000 行；若 `T-1119-05` 因动态 toggle 探针重建超限，先停下按批次纪律重拆（不得删断言），或回设计改测试载体；所有任务另读 `doc/design/architecture.md` §2/§3 的相关段落（约 100 行）并核对依赖方向未变。
 
-## W-M3-12 任务表（HTML 正文内联图片 `cid:` 渲染）
+### W-M3-12 任务表（HTML 正文内联图片 `cid:` 渲染）
 
 来源：`REQ-0025`（`delivered`）、`SCN-0019`（`verified`）、`task-spaces/20261120-111818/design2.md`（第 2 轮设计）、`task-spaces/20261120-111818/review2.md`（**pass**；B1/B2 关闭、N1–N6 处置通过）、实现鉴定 `task-spaces/20261120-111818/review5.md`（**pass**；`T-SCN-0019-01..04` 与任务完成，§7）、`doc/design/components/CMP-SCN-READ/spec.md` §设计增量：内联图片渲染（`:129-170`）、`CMP-PRES/spec.md` §设计增量：内联图片渲染投影（`:454-471`）、`CMP-APP/spec.md` §设计增量：内联图片渲染串透传（`:272-283`）、公开面人工确认记录 `doc/history/decisions/2026-11-20-inline-image-render-public-surface.md`（人工确认 pass，选项 A）、拆分记录 `task-spaces/20261120-111818/split.md`。
 
@@ -462,7 +423,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 
 装载纪律：单任务 ≤2,000 行；若 `T-1120-03`/`T-1120-05` 装载超限，先停下按批次纪律重拆，不静默扩大；所有任务另读 `doc/design/architecture.md` §2/§3/§4 的相关段落（约 120 行）并核对依赖方向未变。
 
-## W-M3-13 任务表（附件取用交互：双击打开、右键另存为）
+### W-M3-13 任务表（附件取用交互：双击打开、右键另存为）
 
 来源：`REQ-0026`（`delivered`）、`SCN-0020`（`verified`）、`task-spaces/20261120-160446/design3.md`（第 3 轮设计）、`task-spaces/20261120-160446/review3.md`（**pass**；B1–B3 关闭、N1–N4 非阻塞）、实现鉴定 `task-spaces/20261120-160446/review7.md`（**pass**；`T-SCN-0020-01..10` 与任务完成，§8）、`doc/design/components/CMP-APP/spec.md` §设计增量：附件取用交互（`:286-339`）、`CMP-PRES/spec.md` §设计增量：附件下载失败文案（`:476-505`）、公开面人工确认记录 `doc/history/decisions/2026-11-20-attachment-error-surface.md`（人工确认 A）、拆分记录 `task-spaces/20261120-160446/split.md`。
 
@@ -513,7 +474,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 
 装载纪律：单任务 ≤2,000 行；若 `T-1120-09`/`T-1120-11` 装载超限，先停下按批次纪律重拆，不静默扩大；所有任务另读 `doc/design/architecture.md` §2/§3/§4 的相关段落（约 120 行）并核对依赖方向未变。
 
-## W-M3-14 任务表（内联图片 ContentId 持久化，2026-11-21）
+### W-M3-14 任务表（内联图片 ContentId 持久化，2026-11-21）
 
 来源：`REQ-0025` 重开（真实样本证伪「网关不返回 `ContentId`」的前提），决策 `history/decisions/2026-11-21-inline-image-content-id.md`
 （**P1**：核心 schema + 公开契约；人工确认 2026-11-21：C1、旧邮件重同步生效、内联附件保留、需持久化）。
@@ -528,7 +489,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 
 装载纪律：本批四张 change 互相依赖（编译面），按顺序一次交付一个组件测试；不改协议命令、不新增 target/依赖。
 
-## W-M3-15 任务表（正文宽表适配与附件条内联图过滤，2026-11-23）
+### W-M3-15 任务表（正文宽表适配与附件条内联图过滤，2026-11-23）
 
 来源：`REQ-0027`/`REQ-0028`（`accepted`）、`SCN-0021`（`mail/read/html-table-layout`）/`SCN-0022`（`mail/read/attachment-strip-inline-filter`，均 `designed`）、
 设计 `doc/history/works/2026-11-23-table-adapt/design.md`、决策 `history/decisions/2026-11-23-table-adapt-inline-attachment-filter.md`
@@ -558,7 +519,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 **并行/WIP**：`T-1123-02`（`CMP-SCN-READ`）→ `T-1123-03`（`CMP-PRES`）串行；`T-1123-04`（`CMP-APP`）可与二者并行（不同组件、无共享文件）；`T-1123-05` 在全部之后，验证不复用实现输出。
 **条件与回退**：表格规则若需改 CSP/JS 或 HTML 包裹 → 停下回设计（用户已选压缩）；过滤若需改 `MailDomain`/schema/`ReadScene.attachments` 语义 → 停下回设计/确认；回退 = 反向回退实现 commit，无数据迁移。
 
-## W-M3-16 任务表（日历视图与会议卡，2026-11-24）
+### W-M3-16 任务表（日历视图与会议卡，2026-11-24）
 
 来源：`REQ-0029`/`REQ-0030`（`accepted`）、`SCN-0024`（`calendar/browse/calendar-grid`）/`SCN-0023`（`mail/read/meeting-card`，均 `designed`）、
 决策 `history/decisions/2026-11-24-calendar-view-scope.md`（2026-11-24 逐项人工确认：三项范围、6 个 P1、风险口径、outbox 拆分、WAL）。
@@ -593,7 +554,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 
 **条件与回退**：若 WAL 导致既有测试/夹具不稳定 → 回退到 `delete` 并重开决策（不带着问题上线）；若 outbox 拆分使 `MailStore` 仍 >1000 → 停下评估拆 accounts/folders（W-REFACTOR-02），不静默调预算；若 `TimeZone` 跨 DST 被要求精确 → 回设计并升级 Q5；若 L2 seam 失败 → 场景声明 L3 并写理由，不拿 L1 冒充；回退 = 反向回退实现 commit + 删除 v12 迁移（新表，无既有数据依赖）。
 
-## W-M3-17 任务表（双击浮动阅读窗、就地回复与列表 30 天窗口，2026-11-24 已完成）
+### W-M3-17 任务表（双击浮动阅读窗、就地回复与列表 30 天窗口，2026-11-24 已完成）
 
 来源：`REQ-0031`（`accepted`，列表双击浮动阅读窗 + 就地回复）、`REQ-0032`（`accepted`，日历双击打开邀请邮件）、
 `REQ-0033`（`accepted`，列表默认最近 30 天）；影响分析：新建 `SCN-0025`（`mail/read/floating-reader`）、
@@ -632,7 +593,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 
 **条件与回退**：窗口载体探针不过 → 回设计改 AppKit `NSWindow`（D1 重开），不在实现期硬凑；浮窗与主窗口撰写冲突无解 → 暂停「就地撰写」，只交付只读浮窗并重开 `REQ-0031` 该项；列表 30 天突破 5k 基线 → 回设计评估封顶或分页（不得静默放宽阈值，也不得静默改回 200）；远程图片默认显示若被评审判定为不可接受的隐私面 → 退回「浮窗也默认阻止 + 工具栏开关」，并重开决策记录 D6 与 `SCN-0025` 断言；日历手势在探针里无法区分单击/双击 → 回设计（D9），不改需求；回退 = 反向回退实现 commit，无数据迁移（批内不改 schema）。
 
-## W-REFACTOR-03 预算拆分（2026-11-24 完成）
+### W-REFACTOR-03 预算拆分（2026-11-24 完成）
 
 来源：`history/decisions/2026-11-24-risk-review-decisions.md` D1（「不上调预算，先拆分」）。
 
@@ -648,7 +609,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 **验证**：`./Scripts/swiftw test` **460 tests / 77 suites**；`bash Scripts/check-architecture.sh` 4/4（新增 target 已进 import 白名单）；
 `./Scripts/make-app.sh` 成功。**未做**：`MailDomain` 拆分/预算重估（R77）。
 
-## W-REFACTOR-04 会议契约与同步契约解耦（2026-11-24 完成，R77）
+### W-REFACTOR-04 会议契约与同步契约解耦（2026-11-24 完成，R77）
 
 来源：`history/decisions/2026-11-24-meeting-domain-split.md`（P1；候选 A/B/C，选定「彻底重构」）。
 
@@ -664,7 +625,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 **验证**：`./Scripts/swiftw test` **460 tests / 77 suites**；`bash Scripts/check-architecture.sh` 4/4（新增 target 与
 `Composition` 白名单已登记）；`./Scripts/make-app.sh` 成功。**未做**：无 schema 变更；真实邮箱冒烟与既有发布前人工项不变。
 
-## W-M3-21 任务表（撰写页顶栏：发送置顶、关闭存草稿）
+### W-M3-21 任务表（撰写页顶栏：发送置顶、关闭存草稿）
 
 来源：`REQ-0041`、`SCN-0016` 增量（`T-SCN-0016-05`）、`CMP-APP` 设计增量。定级 **P3**；口径 2026-11-25 人工确认（全部按钮到顶部 → macOS 邮件式「只留大蓝发送、关闭问存草稿」→ 默认「继续编辑」）。
 
@@ -678,7 +639,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 
 发布前人工项：真实 sheet 内点击红色关闭与弹窗三按钮、浅色主题像素、VoiceOver；不做独立撰写窗口（真红绿灯需另立增量）。
 
-## W-M3-22 任务表（主窗口顶栏分组：动作贴右与 tooltip）
+### W-M3-22 任务表（主窗口顶栏分组：动作贴右与 tooltip）
 
 来源：`REQ-0042`、`SCN-0028` 增量（`T-SCN-0028-05`）、`CMP-APP` 设计增量。定级 **P3**；口径 2026-11-26 人工确认（三段左上、动作右上、不折叠、悬停提示）。
 
@@ -692,7 +653,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 
 发布前人工项：真实窗口悬停看 tooltip、点击七个动作、浅色主题像素验收；macOS 14/15 的贴右程度未验证。
 
-## W-M3-23 任务表（草稿箱 tab 与就地继续编辑）
+### W-M3-23 任务表（草稿箱 tab 与就地继续编辑）
 
 来源：`REQ-0043`、新建 `SCN-0031`（`T-SCN-0031-01…04`）、各组件的 2026-11-27 设计增量。定级 **P3**；口径 2026-11-26 人工确认（仅本机草稿；存草稿后留在编辑器）。
 
@@ -707,7 +668,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 
 发布前人工项：真实点击四段切换/草稿行/存草稿/发送、⌘S 焦点与 IME、浅色/深色像素、VoiceOver；服务器 Drafts 同步不在本工序。
 
-## W-M3-24 任务表（草稿与服务器 Drafts 双向合并同步）
+### W-M3-24 任务表（草稿与服务器 Drafts 双向合并同步）
 
 来源：`REQ-0044`、`SCN-0031` 增量（`T-SCN-0031-05`）、各组件 2026-11-27 增量。定级 **P1**（新协议写路径 + schema v13 + 草稿数据所有权），口径 2026-11-27 人工确认（双向、冲突两份都留）。
 
@@ -723,7 +684,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 
 发布前人工项：真实 Exchange 账号上验证草稿 `Sync Add/Change/Delete`（会在服务器 Drafts 文件夹留下测试草稿，需用户授权后执行）、多设备/Owa 冲突合并、离线补删。
 
-## W-M3-25 任务表（候选行姓名 cell 宽度）
+### W-M3-25 任务表（候选行姓名 cell 宽度）
 
 来源：`REQ-0023`（补验）、`SCN-0017`（`T-SCN-0017-05`）、`CMP-APP` §2026-11-30 增量；定级 P3（单组件布局，无 public 契约/schema/依赖变化），不写 review.md。
 
@@ -731,7 +692,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 |---|---|---|---|
 | `T-1130-01` | `change` | `CMP-APP` | `RecipientSuggestionLayout` 姓名列宽 = `ceil(intrinsic)+6`；生产探针 100%/120% 三字名 `frame >= cellSize`，15 字名 120%×505 完整；`./Scripts/swiftw test` 486/83、架构 4/4；证据 `task-spaces/20261130-0015-name-cell-clip/evidence/` |
 
-## W-M3-26 任务表（大正文转发卡死）
+### W-M3-26 任务表（大正文转发卡死）
 
 来源：`SCN-0016` 大正文回归、`CMP-HTML` §2026-11-30 增量、`REQ-0021`；P3（单组件纯函数实现，无 public 契约/schema/依赖变化）。
 
@@ -739,7 +700,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 |---|---|---|---|
 | `T-1130-02` | `change` | `CMP-HTML` | `HTMLText.plainText`/`decodeEntities` 单次扫描；真实 2 MB 正文 plainText 0.54s、quotedEmail 0.63s；`HTMLSupportTests/HTMLTextTests`（1.5 MB+ <3s、实体/标签语义）；全量 488/84、架构 4/4；证据 `task-spaces/20261130-0030-forward-hang/evidence/` |
 
-## W-M3-27 任务表（认证失效重认证）
+### W-M3-27 任务表（认证失效重认证）
 
 来源：`REQ-0045`（2026-12-08，`accepted`）、新建 `SCN-0032`（`mail/access/credential-recovery`，`designed`）、决策 `history/decisions/2026-12-08-reauth-prompt.md`。定级 **P1**（核心失败语义 + `EASClient` 公共契约 + 运行期凭据所有权）；口径 2026-12-08 人工确认：只补密码、取消后本轮不自动弹且状态栏留入口、成功后补发失败发件并补草稿同步、凭据盒、写 401 失败后探测、只写 Keychain + dotenv 提示。
 
@@ -759,7 +720,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 发布前人工项：真实改密后弹窗与恢复（需要用户配合在服务器侧改一次密码）、错误的密码一次、取消后入口、浮窗打开时的弹窗位置、浅色/深色与 VoiceOver。
 
 
-## W-M3-28 任务表（列表多选与 Backspace 批量删除）
+### W-M3-28 任务表（列表多选与 Backspace 批量删除）
 
 来源：`REQ-0046`（2026-12-09，`delivered`）、新建 `SCN-0033`（`mail/read/multi-select-delete`，`verified`）。定级 **P2**（跨 `CMP-PRES`/`CMP-APP` 两组件、additive public 面、兼容性行为变化；不触碰模块切分、核心 schema、数据所有权、热路径依赖/失败语义）。三项交互 2026-12-09 人工确认：macOS 标准 ⌘/⇧ 多选、部分失败即停、阅读区显示主选中。
 
@@ -774,34 +735,17 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 | `T-1209-05` | `release` | — | `T-1209-04` | 已完成（2026-12-09） | `make-app.sh` 成功、`dist/build-info.txt` 重写 |
 
 发布前人工项：真实 ⌘/⇧ 点击与多选高亮、Backspace 批量删除、失败恢复后的选中/正文、深色与 225% 字号、VoiceOver。
-
 ## 批次纪律
 
-- 每个工序一次立一个 `works/` 目录；2026-11-14 起过程记录放工作区 `task-spaces/<run>/`，**任务表写在本文件对应工序节**，brief 只保留当次分析/范围，不维护第二份现行任务表；一个任务一个对话。
-- 组件级 WIP=1：同一时刻只有一个在飞任务改同一组件。
-- M1 未通过前不启动 M2；M2 与 M3 可并行但共享 CMP-SYNC，需错峰。
+- 每个工序一次立一个 `task-spaces/<run>/` 目录（历史工序在 `history/works/`）；任务表、brief、result、review 都放该目录，路线图只保留索引与状态。
+- 组件级 WIP=1：同一时刻只有一个在飞任务改同一组件；共享 CMP-SYNC 的任务错峰。
+- 证据收口优先于新功能：R73 的场景证据与人工冒烟未收口前，不把对应里程碑标为完成。
 
-## 2026-11-24 风险拍板对排期的影响
+## 排序约束（2026-12-09 复核）
 
-来源：`history/decisions/2026-11-24-risk-review-decisions.md`（Q1–Q7 与 13 条风险逐项拍板）。本节只写对顺序的改动，
-任务明细仍以各工序节的任务表为准。
-
-**W-M3-17 前置（插在 `T-1124-17` 之前）**
-
-1. **P1 预算拆分工序**（R45/R70/R71/R72）：`Scenes` 拆 `HTMLText`/`InlineImageHTML`；`CMP-STORE` 拆 `MailStore+Meetings`，
-   账号/文件夹另立 `W-REFACTOR-02`；`CMP-PRES`/`CMP-APP` 拆 Reader/浮窗到独立文件。**预算不上调**。
-2. **R21 修复**：**已完成（2026-11-24）**——`applyDelta` 的 `subject`/`sender`/`received_raw` 改为 `COALESCE`，新增 L1 `partialReadChangeKeepsEnvelope`（只带 `Read` 的 Change 不清空信封）。
-3. 已开工的 `T-1124-17`/`T-1124-19` 若与本顺序冲突，**暂停并重排**；不把未拆分状态带进 `T-1124-20`。**现状（2026-11-24）**：并行会话已完成 `T-1124-17`…`T-1124-21` 的代码与验收（460 tests / 77 suites、架构 4/4），但第 1 条预算拆分工序**尚未开工**——`Scenes` 1306+、`CMP-STORE` 1152、`CMP-PRES` 424/400 仍超预算；实现先于拆分落地是本批遗留的顺序偏差，须在下一批按第 1 条补齐，不得把「已实现」当作拆分豁免。
-
-**W-M3-17 口径变更**
-
-- **R68**：单击延迟 250–300ms 判定（决策 D5）。**已实现（2026-11-24）**：`CalendarSelection.swift` 的 `ClickCatcherView`
-  改为 0.28s 延迟选中、双击取消待生效选中；点击探针已按新行为重跑（`evidence/calendar-click/calendar-click.txt`）。
-
-**后续**
-
-- 下一批：R13 发件箱角标。
-- M4：Q2 `PendingOps` 离线队列（P1）、Q3 `mail.lock`、Q6 日历集合同步（新需求/工序，先做 P1）。
-- 发布前：R73 逐张补 `verified` + 人工冒烟清单。
-- 延后：R49/R53/R54/R55/R60/R61（技术欠账，不排下一批）。
-
+- **R73 仍欠证据**：`SCN-0001…0006` 仍未 `verified`。`v0.9.0` 已按实际能力发布；补齐 3 正 1 反与人工冒烟前，不把 M1/M2 标为完成。
+- **R13 下一批**：outbox 待发/失败角标，位于列表/状态栏。
+- **M4 延后项**：Q2 `PendingOps`（P1）、Q3 `mail.lock`、Q6 Exchange 日历集合（新需求，先 P1）。
+- **结构**：W-REFACTOR-03/04 已完成；W-REFACTOR-02（账号/文件夹存储拆分）未立项，先设计三条事务不变量。
+- **继续延后**：R49/R53/R54/R55/R60/R61（技术欠账，不排下一批）。
+- 历史拍板依据：`history/decisions/2026-11-24-risk-review-decisions.md`；仍未关闭的风险见 `risks.md`。

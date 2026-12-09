@@ -1,7 +1,7 @@
 ---
 layer: design
 module: mail
-status: designed
+status: verified
 updated: 2026-12-08
 flow: mail/access
 scenario: SCN-0032
