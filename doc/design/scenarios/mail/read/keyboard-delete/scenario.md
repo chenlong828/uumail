@@ -51,7 +51,7 @@ scenario: SCN-0009
 - 服务器侧按 EAS 客户端删除语义（移到「已删除邮件」）；不显式带 `DeletesAsMoves`。R16 真机样本（2026-11-14）已确认：删除后收件箱不再返回该 `ServerId`，同一封出现在 `Type=4`「已删除邮件」中（新 `ServerId`），不是永久删除。
 - 同一账号同一集合同时只有一个 `Sync` 在飞；写结果与 `SyncKey` 同事务；失败不推进 key、不半删。
 - `MailGateway` 读签名、`Outbox`、发送、通知、同步窗口与「列表查询不扫正文」不变。
-- 不做多选；`List(selection:)` 仍是单选中；不做撤销、永久删除、确认框、离线队列。
+- 单封删除语义不变；多选与批量删除归 `SCN-0033`（REQ-0046，2026-12-09）：`List(selection:)` 改为多重选择后，普通单击仍是单选，本场景的按键/推进/恢复断言按单封路径回归。不做撤销、永久删除、确认框、离线队列。
 - `ReadScene` 的既有本地读方法仍零网络；`deleteMessage` 是新增的显式写方法，只经 `SyncEngine`。
 
 ## 测试
@@ -75,7 +75,7 @@ scenario: SCN-0009
 
 ## 状态
 
-`verified`（2026-11-15，T-1114-20）。四元素齐；3 正 1 反均给出可执行 ID。**已实现**（2026-11-14，T-1114-11…18/21）：`MailWriteGateway.delete`、`SyncEngine.deleteMessage`、`ReadScene.deleteMessage`、`MailboxDeletion`、列表 Delete/Backspace 绑定均已落地；全量 239 tests / 44 suites 绿。
+`verified`（2026-11-15，T-1114-20）。四元素齐；3 正 1 反均给出可执行 ID。**已实现**（2026-11-14，T-1114-11…18/21）：`MailWriteGateway.delete`、`SyncEngine.deleteMessage`、`ReadScene.deleteMessage`、`MailboxDeletion`、列表 Delete/Backspace 绑定均已落地；全量 239 tests / 44 suites 绿。2026-12-09 随 `SCN-0033` 多选改造回归（单封路径断言不变，测试名见新场景卡）。
 
 验证证据（`task-spaces/20261114-232232/test.md`，2026-11-15）：`T-SCN-0009-01..04` 逐条执行通过（4/4，16 次定向执行，0 失败），原始输出见 `task-spaces/20261114-232232/evidence/verify-0009-01.txt`…`-04.txt`；依赖场景 `SCN-0003`/`SCN-0004` 回归无退化，全量 239 tests / 44 suites 连续两次通过、架构 4 门通过（`evidence/verify-full-1.txt`、`verify-full-2.txt`、`verify-architecture.txt`）。
 

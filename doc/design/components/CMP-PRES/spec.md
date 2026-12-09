@@ -14,7 +14,7 @@ component: CMP-PRES
 - 单元：模块（薄视图模型 + 展示类型 + 文案/格式化 + UI 偏好适配）
 - 层 / 类型：L3；表现
 - 业务价值：把用户动作转成一次场景调用，把场景结果映射为可观察状态与中文文案；让视图退化成绑定。没有它，视图直接持有场景并写展示逻辑，状态机无法测试。
-- 负责 X：`MailboxViewModel`（文件夹/列表/正文/附件/同步/选择/搜索/自动刷新；T-1114-10 设计新增停留计时、键盘删除、前台状态、搜索模式保持（2026-11-14 已实现））、`ComposeViewModel`（新建/回复/全部回复/转发、入队状态、草稿；2026-11-18 设计新增收件人候选状态与焦点/文本/光标/键盘/选中方法）、`AccountSetupViewModel`（validate/connect、忙碌态、错误）、展示类型（`BodyPresentation`、`BodyNotice`、`SyncPresentation`、`Selection`）、`ErrorText` 唯一文案表、`DisplayFormat`（发件人/日期）、`ThemePreferenceStore`（主题偏好的读/写/回退；2026-11-16 设计新增）、`FontSizePreferenceStore`（字号偏好的读/写/回退；2026-11-17 设计新增，见文末增量）。
+- 负责 X：`MailboxViewModel`（文件夹/列表/正文/附件/同步/选择/搜索/自动刷新；T-1114-10 设计新增停留计时、键盘删除、前台状态、搜索模式保持（2026-11-14 已实现）；2026-12-09 设计新增列表多选与批量删除（REQ-0046））、`ComposeViewModel`（新建/回复/全部回复/转发、入队状态、草稿；2026-11-18 设计新增收件人候选状态与焦点/文本/光标/键盘/选中方法）、`AccountSetupViewModel`（validate/connect、忙碌态、错误）、展示类型（`BodyPresentation`、`BodyNotice`、`SyncPresentation`、`Selection`）、`ErrorText` 唯一文案表、`DisplayFormat`（发件人/日期）、`ThemePreferenceStore`（主题偏好的读/写/回退；2026-11-16 设计新增）、`FontSizePreferenceStore`（字号偏好的读/写/回退；2026-11-17 设计新增，见文末增量）。
 - 不负责 Y：业务规则、直接访问 `MailStore`/`MailGateway`/`Outbox`、轮询节奏（`SyncScene`）、缓存优先与补拉（`ReadScene`）、系统外观跟随与主题菜单（`CMP-APP` 的 `preferredColorScheme`/`ThemeCommands`）、字号字体映射/应用与字号菜单（`CMP-APP` 的 `FontSizeStyle`/`FontSizeCommands`）、收件人目录的信封聚合与名字/地址解析/匹配排序（`ComposeScene` + `MailDomain`）。
 - 内部逻辑：
   - 每个动作只调一次场景方法；结果映射为状态，不重试、不判断业务分支。
@@ -23,11 +23,11 @@ component: CMP-PRES
   - `ComposeViewModel.send` 调 `ComposeScene.send`，成功即 `status = .queued` 并触发组合根的投递信号；失败保留编辑文本。
 - 拥有的数据：视图状态（选择、搜索词、加载态、编辑器文本、当前邮件远程放行、置读错误提示），不持久化；另持有**两个本地 UI 偏好镜像**——**主题偏好**（`UserDefaults["appearance.theme"]`，`ThemePreferenceStore`）与**字号偏好**（`UserDefaults["appearance.fontSize"]`，`FontSizePreferenceStore`，2026-11-17 设计新增；两个 key 独立、互不读写；不是业务数据，真源仍是 App 的 `@State`，见文末增量）。
 - 变化轴：窗口形态与交互；主题外观（2026-11-16 新增一档三态主题）；**字号档位**（2026-11-17 新增五档 100/120/145/175/225%，界面与阅读正文共用同一档位）。
-- 公开契约：`CMP-PRES#MailboxViewModel`（T-1114-10 设计新增 `#visibleMessages`、`#deleteErrorText`、`#setApplicationActive`、`#deleteSelected`（2026-11-14 已实现）；2026-11-16 新增 `#headerPresentation`；2026-11-16 设计新增 `#allowsRemoteContent`、`#canAllowRemoteContent`、`#setAllowsRemoteContent(_:)`、`#canMarkSelectedRead`、`#markSelectedRead()`、`#markReadErrorText`（P2 待确认，见文末增量）、`#attachmentErrorText`（2026-11-20 新增，只读；P2 人工确认 A，见文末增量）、`#inboxFolderID`、`#sentFolderID`、`#selectSent`、`#refreshSent`（2026-11-24 新增，REQ-0037/REQ-0038，见文末增量））、`#ComposeViewModel`（2026-11-18 设计新增 `#RecipientField`、`#recipientSuggestions`、`#highlightedSuggestion`、`#recipientFocusChanged(in:)`、`#recipientFocusLost()`、`#recipientTextChanged(in:caretAtEnd:)`、`#recipientCaretChanged(atEnd:)`、`#moveRecipientHighlight(by:)`、`#selectRecipientSuggestion(at:)`、`#selectHighlightedRecipientSuggestion()`、`#dismissRecipientSuggestions()`）、`#AccountSetupViewModel`、`#ErrorText`、`#DisplayFormat`、`#ThemePreference`、`#ThemePreferenceStore`（2026-11-16 新增 public，P2 已确认并实现）、`#FontSizePreference`、`#FontSizePreferenceStore`（2026-11-17 设计新增 public，P2 默认确认未经人工）、`#MessageHeaderPresentation`（2026-11-16 新增 public，P2 已确认，实现见文末增量）；`MailboxDwell`/`MailboxDeletion` 仍是模块内文件。
+- 公开契约：`CMP-PRES#MailboxViewModel`（T-1114-10 设计新增 `#visibleMessages`、`#deleteErrorText`、`#setApplicationActive`、`#deleteSelected`（2026-11-14 已实现；2026-12-09 起批量删除，REQ-0046）；2026-11-16 新增 `#headerPresentation`；2026-11-16 设计新增 `#allowsRemoteContent`、`#canAllowRemoteContent`、`#setAllowsRemoteContent(_:)`、`#canMarkSelectedRead`、`#markSelectedRead()`、`#markReadErrorText`（P2 待确认，见文末增量）、`#attachmentErrorText`（2026-11-20 新增，只读；P2 人工确认 A，见文末增量）、`#inboxFolderID`、`#sentFolderID`、`#selectSent`、`#refreshSent`（2026-11-24 新增，REQ-0037/REQ-0038，见文末增量）、`#selectedListKeys`、`#setSelection(_:)`、`#toggleSelection(listKey:)`、`#extendSelection(to:)`（2026-12-09 新增，REQ-0046/SCN-0033，P2 additive；见文末增量））、`#ComposeViewModel`（2026-11-18 设计新增 `#RecipientField`、`#recipientSuggestions`、`#highlightedSuggestion`、`#recipientFocusChanged(in:)`、`#recipientFocusLost()`、`#recipientTextChanged(in:caretAtEnd:)`、`#recipientCaretChanged(atEnd:)`、`#moveRecipientHighlight(by:)`、`#selectRecipientSuggestion(at:)`、`#selectHighlightedRecipientSuggestion()`、`#dismissRecipientSuggestions()`）、`#AccountSetupViewModel`、`#ErrorText`、`#DisplayFormat`、`#ThemePreference`、`#ThemePreferenceStore`（2026-11-16 新增 public，P2 已确认并实现）、`#FontSizePreference`、`#FontSizePreferenceStore`（2026-11-17 设计新增 public，P2 默认确认未经人工）、`#MessageHeaderPresentation`（2026-11-16 新增 public，P2 已确认，实现见文末增量）；`MailboxDwell`/`MailboxDeletion` 仍是模块内文件。
 - 入口：`Sources/Presentation/MailboxViewModel.swift#MailboxViewModel`、`ComposeViewModel.swift#ComposeViewModel`（2026-11-18 新增收件人联想成员）、`AccountSetupViewModel.swift#AccountSetupViewModel`、`ErrorText.swift#ErrorText`、`PresentationTypes.swift#BodyPresentation`、`ThemePreference.swift#ThemePreference/#ThemePreferenceStore`、`FontSizePreference.swift#FontSizePreference/#FontSizePreferenceStore`（2026-11-17 设计新增）、`MessageHeaderPresentation.swift#MessageHeaderPresentation`（2026-11-16 新增）
 - 依赖：`Scenes`、`MailDomain`、`Observation`、`Foundation`（`UserDefaults`；不算新组件依赖）。扇出 1。
 - 冷热：热（主线程）；主题与字号偏好的读/写都是低频冷路径（启动一次 + 选择一次），不与 VM 热路径共享状态；收件人候选是撰写页主线程内存过滤，不查库、不触网。
-- 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-PRES`，只有单文件上限）；2026-11-29 实测 2914 行（`MailboxViewModel` 394、`ComposeViewModel` 291、`CalendarProjection` 253、`ReaderViewModel` 225，其余见文末增量）；单文件上限由规则文件执行，本页不再写数字。
+- 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-PRES`，只有单文件上限）；2026-12-09 实测 3263 行（`ComposeViewModel` 291、`CalendarProjection` 253、`ReaderViewModel` 225、`MailboxViewModel` 290、`MailboxViewModel+Selection` 162、`MailboxViewModel+Delete` 113，其余见文末增量）；单文件上限由规则文件执行，本页不再写数字。
 - 单独运行：`./Scripts/swiftw test --filter PresentationTests`
 - 删除测试：删掉后视图直接持有场景并写展示逻辑，测试无法覆盖状态机 → 复杂度集中，是真边界。
 
@@ -739,3 +739,26 @@ component: CMP-PRES
 - 方法在 `MailboxViewModel+Credential.swift`：`presentCredentialPrompt`/`dismissCredentialPrompt`/`submitPassword`/`clearCredentialHint`；成功后 `resumeAutoRefresh` + 重启刷新流、`retryCredentialFailures`、`syncDrafts`。`invalidInput`/离线错误只进 sheet 文案，不覆盖凭据。
 - 文件拆分：`MailboxViewModel.swift` 293 行、`+Credential` 78、`+Refresh` 89、`+SearchDwell` 52；`sync`/`markReadErrorText` 的 setter 由 `private(set)` 放宽到 `internal(set)`，供跨文件扩展写入。
 - 测试：`Tests/PresentationTests/CredentialRecoveryTests.swift`（`T-SCN-0032-01…06`）。
+
+## 设计增量：列表多选与批量删除（REQ-0046 / SCN-0033，2026-12-09，P2，已实现）
+
+- 来源：`REQ-0046` / `SCN-0033`。三项交互 2026-12-09 人工确认：⌘/⇧ 标准多选、部分失败即停、阅读区显示主选中。只动 `CMP-PRES` 与 `CMP-APP`；`Scenes`/`SyncEngine`/`MailStore`/`EAS*`/schema/依赖/target 零改动。
+- 状态：
+  - 新增 `public internal(set) var selectedListKeys: Set<String>`（全部选中行，不持久化）；`selectedListKey` 仍是唯一主选中，`selection.messageID` 是它的兼容镜像。
+  - 不变量：主选中为 nil 或属于 `selectedListKeys`；只有可见（未被 `MailboxDeletion.hidden` 隐藏）的行能进入选择；主选中变化才重置远程放行/置读错误/附件错误/选择代际。
+- 新增 public 操作（additive，P2）：
+  - `setSelection(_ keys: Set<String>)`：原生 `List` 绑定/键盘/无障碍入口；与可见行求交，主选中优先保留旧的，否则取列表最前。
+  - `toggleSelection(listKey:)`：⌘ 单击；加入时主选中与锚点移到该行，移除主选中时主选中后移（后优先、前兜底），移除锚点时锚点改为主选中。
+  - `extendSelection(to:)`：⇧ 单击；以锚点到落点的可见连续区间替换选择，主选中为落点，锚点不变。
+  - `select(listKey:)`：普通单击；选择替换为单行（既有入口，语义收紧为「替换」）。
+- 批量删除（`MailboxViewModel+Delete.swift`、`MailboxDeletion.swift`）：
+  - `deleteSelected` 取 `visibleMessages` 与选择的交集（保持列表顺序），记录 `folderID`/`searchQuery`，`begin(refs)` 一次性隐藏全部并单飞。
+  - 选中推进：删除块之后第一封未删邮件；没有则之前最后一封；空则清空正文与选中。
+  - `MailboxDeletion.commit(refs)` 逐封 `ReadScene.deleteMessage`；首封失败即停：已成功的保持隐藏并在重载后清除，失败及其后未提交的从隐藏集移除、恢复显示并保持选中（主选中为失败封）；状态栏沿用 `deleteText`。
+  - 成功后按当前列表模式重载并清隐藏；失败后若 `folderID`/`searchQuery`/主选中仍是推进值，恢复「失败及其后」的选中并打开失败封正文；用户已切走则不跨列表恢复。
+  - 等待期间同步返回被删邮件 → 隐藏集优先；删除在飞时再次按键被 `isDeleteInFlight` 拒绝。
+- 选择集合与重载：`reloadCurrentList` 改走 `pruneSelection(autoSelect:)`，保留仍可见的选中行、剪掉消失的行；主选中消失时优先按 `selection.messageID`、否则取最前可见选中行。搜索模式仍不计时，dwell 仍只跟主选中。
+- 文件/预算：主 `MailboxViewModel.swift` 290；新增 `MailboxViewModel+Selection.swift` 162；`MailboxViewModel+Delete.swift` 113；`MailboxDeletion.swift` 73；`CMP-PRES` 实测 3263/单文件 ≤400。无新文件依赖。
+- 测试：`Tests/PresentationTests/MailboxMultiSelectTests.swift`（`T-SCN-0033-01..04`，9 例）覆盖 ⌘/⇧、主选中/正文、顺序删除、末尾/全选推进、跨文件夹、部分失败即停与重试、无选中、在飞忽略、切文件夹不恢复；`SCN-0009` 既有 9 例删除测试全部回归。全量 511 tests / 87 suites、架构 4/4、lint 基线外 0。
+- 定级：**P2**（跨 `CMP-PRES`/`CMP-APP` 两组件、additive public 面、兼容性行为变化；不触碰模块切分、核心 schema、数据所有权、热路径依赖/失败语义）。确认记录见 `task-spaces/20261209-090000-multi-select-delete/brief.md` 与 `design.md` §8。
+- 不做：批量标记已读/移动/归档/永久删除、撤销、确认框、右键菜单、批量删除协议、显式全选入口。

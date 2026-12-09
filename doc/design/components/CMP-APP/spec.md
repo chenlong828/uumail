@@ -26,7 +26,7 @@ component: CMP-APP
 - 入口：`Sources/uumail/UumailApp.swift#UumailApp`、`MailboxView.swift#MailboxView`、`AttachmentStripView.swift#AttachmentStripView`（2026-11-20 设计新增，internal；双击/右键/选中/键盘/错误 banner）、`AttachmentExport.swift#SystemSavePanel`/`#AttachmentFileCopy`/`#AttachmentSaveFlow`/`#AttachmentActionGate`/`#AttachmentActionModel`（2026-11-20 设计新增，internal；`AttachmentActionModel` 为第 3 轮 APP 动作代际协调者）、`MailboxToolbar.swift#MailboxToolbar`（2026-11-16 设计新增）、`MessageBodyView.swift#MessageBodyView`、`ComposeView.swift#ComposeView`、`RecipientForm.swift#ComposeRecipientForm`（2026-11-18 设计新增，internal；方案设计复核从 `ComposeView.swift` 拆出，供 L2 探针单独编译）、`RecipientTextField.swift#RecipientTextField`/`#RecipientSuggestionList`（2026-11-18 设计新增，internal）、`AccountSetupView.swift#AccountSetupView`、`FontSizeStyle.swift#EnvironmentValues.fontSizePreference`/`#View.scaledFont(_:)`/`#View.scaledInheritedFont(_:)`/`#FontSizePreference.font(for:)`、`FontSizeCommands.swift#FontSizeCommands`、`EmptyState.swift#EmptyState`（2026-11-17 设计新增，internal；第 2 轮修正入口符号）
 - 依赖：`Presentation`、`Composition`（仅 `UumailApp.swift`）、SwiftUI/AppKit/WebKit。扇出 2。
 - 冷热：热（读本地库）；收件人候选只读 VM 内存状态，不触网、不查库。
-- 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-APP`，只有单文件上限）；2026-11-29 实测 `Sources/uumail` 4246 行（`MailboxView` 274、`CalendarView` 297、`RecipientTextField+AppKit` 293、`AttachmentExport` 279、`MessageBodyView` 267，其余见文末增量）；不新增 target/依赖。
+- 尺寸预算：唯一权威见 `Scripts/project-rules.json`（组件 `CMP-APP`，只有单文件上限）；2026-12-09 实测 `Sources/uumail` 4394 行（`MailboxView` 261、`CalendarView` 297、`RecipientTextField+AppKit` 293、`AttachmentExport` 279、`MessageBodyView` 267，其余见文末增量）；不新增 target/依赖。
 - 单独运行：`./Scripts/make-app.sh && open dist/uumail.app`（release 构建，产物不入库）；`swift run` 为无 bundle `Info.plist` 的可执行，**没有 ATS 域策略**，明文 http 图片本来即可加载（REQ-0024 L2 实测，见文末 2026-11-19 增量）
 - 删除测试：删掉则只能命令行看信，对终端用户等于没有产品。
 
@@ -661,3 +661,15 @@ component: CMP-APP
 - 新增 `CredentialRecoveryView`（480pt sheet）：服务器/账号/设备 ID 只读、密码输入、内联错误、「稍后」「更新并重试」；`MailboxView` 用 `.sheet` 呈现，dotenv 提示用 `.alert`。
 - 状态栏移到 `MailboxView+Status.swift`，认证失败时在错误行后追加「重新输入密码…」链接。
 - 文件拆分后 `MailboxView` 251 行、`+Status` 62、`CredentialRecoveryView` 64，均 ≤300；不新增 target/依赖。
+
+## 设计增量：列表多选与 Backspace 批量删除（REQ-0046 / SCN-0033，2026-12-09，P2，已实现）
+
+- 来源：`REQ-0046` / `SCN-0033`。视图只做绑定与点击映射；选择/删除状态机在 `CMP-PRES`。
+- `MailboxView`：`List(selection:)` 绑定从 `String?` 改为 `Set<String>`，getter 读 `viewModel.selectedListKeys`、setter 调 `viewModel.setSelection(_:)`（键盘/无障碍路径）。列表内容抽成 `messageRows` 计算属性，满足单闭包行数限制；`MailboxView` 261 行。
+- 行点击：`MessageRowClick.onSelect` 改为携带 `ClickModifiers`；⌘ → `toggleSelection`、⇧ → `extendSelection`、普通 → `select`。每次点击写 `clickSelectionKey` 并置列表焦点，沿用「点击不自动滚动」规则。
+- `ClickCatcherView`/`ClickCatcher`（`CalendarSelection.swift`）：单击回调附带 `ClickModifiers{command, shift}`（由 `NSEvent.modifierFlags` 提取）；双击路径与 0.28s 延迟语义不变。日历两个调用点改为忽略修饰键。
+- 状态栏（`MailboxView+Status.swift`）：`selectedListKeys.count > 1` 时显示「已选 N 封 / M 封」，单选用现有「M 封」。
+- 焦点与按键：`.onDeleteCommand` + `.onKeyPress(.delete)` 仍只挂在列表上；搜索框/正文/撰写/配置/草稿/日历不进入删除路径；单飞由 VM 保证。
+- 验证：`ClickModifiersProbe`（编译生产 `CalendarSelection.swift`，合成 `NSEvent`）6 组修饰键 + 双键路径 PASS，证据 `task-spaces/20261209-090000-multi-select-delete/evidence/click-modifiers.txt`；全量 511 tests / 87 suites、架构 4/4。真实鼠标点击/修饰键/多选高亮与深色视觉仍为发布前人工项。
+- 预算：`MailboxView` 261、`CalendarSelection` 99、`MessageRowClick` 22，均 ≤300；不新增 target/依赖。
+- 定级：**P2**（跨组件视图契约与 `CMP-PRES` public 面协同；无 schema/依赖/热路径变化）。
