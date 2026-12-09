@@ -759,6 +759,6 @@ component: CMP-PRES
   - 等待期间同步返回被删邮件 → 隐藏集优先；删除在飞时再次按键被 `isDeleteInFlight` 拒绝。
 - 选择集合与重载：`reloadCurrentList` 改走 `pruneSelection(autoSelect:)`，保留仍可见的选中行、剪掉消失的行；主选中消失时优先按 `selection.messageID`、否则取最前可见选中行。搜索模式仍不计时，dwell 仍只跟主选中。
 - 文件/预算：主 `MailboxViewModel.swift` 290；新增 `MailboxViewModel+Selection.swift` 162；`MailboxViewModel+Delete.swift` 113；`MailboxDeletion.swift` 73；`CMP-PRES` 实测 3263/单文件 ≤400。无新文件依赖。
-- 测试：`Tests/PresentationTests/MailboxMultiSelectTests.swift`（`T-SCN-0033-01..04`，10 例）覆盖 ⌘/⇧、原生 Set 绑定、主选中/正文、顺序删除、末尾/全选推进、跨文件夹、部分失败即停与重试、无选中、在飞忽略、切文件夹不恢复；`SCN-0009` 既有 16 例删除测试全部回归。全量 512 tests / 87 suites、架构 4/4、lint 基线外 0。
+- 测试：`Tests/PresentationTests/MailboxMultiSelectTests.swift`（`T-SCN-0033-01..04`，10 例）覆盖 ⌘/⇧、原生 Set 绑定、主选中/正文、顺序删除、末尾/全选推进、跨文件夹、部分失败即停与重试、无选中、在飞忽略、切文件夹不恢复；`SCN-0009` 既有 16 例删除测试全部回归。全量 513 tests / 87 suites、架构 4/4、lint 基线外 0。
 - 定级：**P2**（跨 `CMP-PRES`/`CMP-APP` 两组件、additive public 面、兼容性行为变化；不触碰模块切分、核心 schema、数据所有权、热路径依赖/失败语义）。确认记录见 `history/decisions/2026-12-09-multi-select-delete.md`、`task-spaces/20261209-090000-multi-select-delete/brief.md` 与 `design.md` §8。
 - 不做：批量标记已读/移动/归档/永久删除、撤销、确认框、右键菜单、批量删除协议、显式全选入口。

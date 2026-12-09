@@ -129,15 +129,17 @@ extension MailboxViewModel {
             return
         }
 
+        let primaryChanged = selectedListKey != primary
         selectedListKeys = keys
         selectedListKey = primary
         selection.messageID = message.serverID
         refreshSelectedMeeting()
         refreshDwell()
-        if open {
-            startBodyLoad()
-        } else {
+        if !open {
             clearBody()
+        } else if primaryChanged || body == .none {
+            // List reloads (sync/search/mark-read) must not retry a failed body.
+            startBodyLoad()
         }
     }
 

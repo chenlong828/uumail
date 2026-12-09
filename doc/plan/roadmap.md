@@ -76,7 +76,7 @@ updated: 2026-12-09
 | W-REFACTOR-02 账号与文件夹存储拆分 | —（结构） | 计划；`sync_state` 事务边界需先设计 | CMP-STORE（拆分后新组件另定） | 未立项：把 accounts/folders/sync_state 从 `MailStore` 拆出前，先设计「批次与 key 同事务」「`applyFolderSnapshot` 文件夹+key 同事务」「`discardAccount` 空账号检查」三条不变量的边界；不在 W-M3-16 夹带 |
 | W-M3-25 候选行姓名 cell 宽度 | M3 | W-M3-10；REQ-0023 补验；SCN-0017 | CMP-APP | 已完成（2026-11-30，T-1130-01）：三字姓名仍截断的根因是列宽用 `intrinsicContentSize` 而非 AppKit `cellSize`；加 `nameCellGuard=6` 后 100%/120%×200–505 均完整，15 字名 120%×505 完整；全量 486 tests / 83 suites、架构 4/4；证据 `task-spaces/20261130-0015-name-cell-clip/` |
 | W-M3-26 大正文转发卡死 | M3 | W-M3-25；SCN-0016 增量；REQ-0021 | CMP-HTML | 已完成（2026-11-30，T-1130-02）：`HTMLText.plainText` 实体/标签处理线性化；2 MB 正文 `plainText` 由 >15s 降至 0.54s，转发种子约 1.2s；新增 `HTMLSupportTests/HTMLTextTests.largeBodyIsLinear`；488 tests / 84 suites、架构 4/4；证据 `task-spaces/20261130-0030-forward-hang/` |
-| W-M3-28 列表多选与 Backspace 批量删除 | M3 | W-M3-26；REQ-0046 `delivered`；SCN-0033 `verified`；三项交互 2026-12-09 人工确认 | CMP-PRES、CMP-APP | 已完成（2026-12-09，T-1209-01…05）：⌘/⇧ 多选、主选中阅读区、批量 Backspace 逐封删除、首败即停与失败重试；`selectedListKeys`/`setSelection`/`toggleSelection`/`extendSelection` 落地；`SCN-0009` 单封回归；512 tests / 87 suites、架构 4/4、lint 基线外 0；`make-app.sh` 成功；证据 `task-spaces/20261209-090000-multi-select-delete/` |
+| W-M3-28 列表多选与 Backspace 批量删除 | M3 | W-M3-26；REQ-0046 `delivered`；SCN-0033 `verified`；三项交互 2026-12-09 人工确认 | CMP-PRES、CMP-APP | 已完成（2026-12-09，T-1209-01…05）：⌘/⇧ 多选、主选中阅读区、批量 Backspace 逐封删除、首败即停与失败重试；`selectedListKeys`/`setSelection`/`toggleSelection`/`extendSelection` 落地；`SCN-0009` 单封回归；513 tests / 87 suites、架构 4/4、lint 基线外 0；`make-app.sh` 成功；证据 `task-spaces/20261209-090000-multi-select-delete/` |
 | W-SCN-REFACTOR 场景收口与分层重构 | M1/M2/M3 结构前置 | W-DOC-01、M4 结论 | 全仓 | 已完成（`history/works/2026-11-10-scene-refactor/`）：4 场景、9 库 + 2 可执行、159 测试、4 架构门 |
 
 ### W-SCN-REFACTOR 场景收口与分层重构（2026-11-14 完成）
@@ -769,7 +769,7 @@ P1 确认记录已归档为 `uumail/doc/history/decisions/2026-11-14-mail-write-
 |---|---|---|---|---|---|
 | `T-1209-01` | `change` | `CMP-PRES` | `T-1209-00` | 已完成（2026-12-09） | `selectedListKeys`、`setSelection`/`toggleSelection`/`extendSelection`、批量删除与失败恢复；`MailboxMultiSelectTests` 9 例 + `SCN-0009` 回归 |
 | `T-1209-02` | `change` | `CMP-APP` | `T-1209-01` | 已完成（2026-12-09） | `Set` 绑定、`ClickModifiers` 映射、状态栏已选数；`ClickModifiersProbe` 6+1 PASS |
-| `T-1209-03` | `verify` | — | `T-1209-02` | 已完成（2026-12-09） | `T-SCN-0033-01..04` 通过；512 tests / 87 suites、架构 4/4、lint 基线外 0 |
+| `T-1209-03` | `verify` | — | `T-1209-02` | 已完成（2026-12-09） | `T-SCN-0033-01..04` 通过；513 tests / 87 suites、架构 4/4、lint 基线外 0 |
 | `T-1209-04` | `doc` | — | `T-1209-03` | 已完成（2026-12-09） | `SCN-0033` 转 `verified`、`REQ-0046` 转 `delivered`、两组件增量与 architecture 更新 |
 | `T-1209-05` | `release` | — | `T-1209-04` | 已完成（2026-12-09） | `make-app.sh` 成功、`dist/build-info.txt` 重写 |
 
